@@ -1,0 +1,36 @@
+# Every fixed message the assistant can send. The other ones are in cards/.
+# A nurse reviews both, and nothing else ever reaches the person.
+
+hello: Oi, aqui é o assistente automático da {unit}. Estou falando com {name}?
+birthday: Certo. Para eu confirmar, me diga o dia e o mês do seu nascimento.
+birthday_again: Não bateu com o cadastro. Pode mandar de novo, só dia e mês?
+trust: >-
+  Faz bem em perguntar. Aqui é o assistente automático da {unit}. Eu não peço CPF, senha, foto
+  nem pagamento. Se quiser ter certeza, ligue ou passe na unidade. Para seguir por aqui, me diga
+  só o dia e o mês do seu nascimento.
+wrong: Desculpe o engano. Não vamos mais mandar mensagem para este número.
+deceased: Sinto muito pela sua perda. A equipe vai acertar o cadastro, e as mensagens param aqui.
+
+topic: >-
+  Obrigado por confirmar. O seu exame preventivo está atrasado. Posso tirar dúvidas ou marcar um
+  horário. Se preferir falar com uma pessoa, responda EQUIPE.
+ask_again: Posso tirar uma dúvida sobre o exame ou marcar um horário. O que você prefere?
+thanks: De nada. Se precisar, é só escrever.
+already_done: Que bom. Vou pedir para a equipe conferir no seu cadastro.
+opt_out: Tudo bem, você não vai mais receber mensagens daqui.
+
+offer: Tenho {when}. Posso marcar?
+booked: Marcado para {when}, na {unit}. Leve um documento com foto.
+gone: Esse horário acabou de ser ocupado. Quer ver outros?
+
+staff: Vou passar essa para a equipe da unidade, que responde por aqui {open}.
+person: Já chamei a equipe, que responde por aqui {open}.
+exception: No seu caso a orientação pode ser diferente. Já avisei a equipe, que responde por aqui {open}.
+symptom: >-
+  Isso precisa ser visto por um profissional. Já avisei a equipe, que responde por aqui {open}.
+  Se estiver forte ou piorando, não espere. Ligue 192 ou vá a um pronto atendimento.
+distress: >-
+  Sinto muito que você esteja assim. Já avisei a equipe. Se quiser conversar agora, o 188 atende
+  a qualquer hora. Se houver perigo, ligue 192.
+# Discreet on purpose. Someone else may be reading this phone.
+violence: Obrigado por me contar. A equipe vai falar com você. Se precisar de ajuda agora, ligue 190.
