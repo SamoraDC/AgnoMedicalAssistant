@@ -1,0 +1,10 @@
+id: idade
+title: A partir de que idade fazer o exame
+answer: >-
+  O exame começa aos 25 anos, para quem já teve atividade sexual. Antes disso ele não é
+  recomendado.
+not_for: [quem tem HIV ou baixa imunidade]
+source: Portaria Conjunta SAES/SECTICS nº 13, de 29/07/2025, recomendações 9, 10 e 36
+url: https://www.cofen.gov.br/wp-content/uploads/2025/08/Rastreamento-Cancer-do-Colo-do-Utero.pdf
+checked_on: 2026-12-22
+reviewed_by: null
