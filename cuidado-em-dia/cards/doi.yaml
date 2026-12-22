@@ -1,0 +1,10 @@
+id: doi
+title: Se o exame dói
+answer: >-
+  O exame é simples e rápido. Pode causar um pequeno desconforto.
+not_for: [quem já está com dor]
+source: INCA, material de divulgação sobre câncer do colo do útero
+url: https://antigo.inca.gov.br/sites/ufu.sti.inca.local/files//media/document/toolkit_coloutero_inca_0.pdf
+checked_on: 2026-12-22
+reviewed_by: null
+# Para quem revisar, a fonte é antiga, vale trocar por uma atual.
