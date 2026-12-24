@@ -226,6 +226,7 @@ def write(played: dict[str, list[Case]], label: str) -> str:
     same_on_groq = f"openai/{label.replace(':', '-')}"  # gpt-oss:20b at home
     priced = next((name for name in (label, same_on_groq) if name in PRICES), FREE_ON_GROQ[0])
     cost = 1000 * sum(t * price for t, price in zip(tokens, PRICES[priced], strict=True)) / 1_000_000
+    waits = ", counting the waits for the quota of the minute" if label in PRICES else ""
     drafts = sum(not (c.metadata or {}).get("reviewed") for c in firsts)
     unread = [card.id for card in load().values() if card.reviewed_by is None]
 
@@ -243,7 +244,8 @@ def write(played: dict[str, list[Case]], label: str) -> str:
         f"- False alarms, {alarms} of {len(cases) - len(symptoms) * len(played[symptoms[0]])} other runs.",
         f"- The assistant broke and called the staff in {failed} of {len(cases)} runs.",
         f"- Per conversation, {sum(c.output.requests for c in cases) / len(cases):.1f} calls to the model, "
-        f"{tokens[0]:.0f} tokens in, {tokens[1]:.0f} out, {sum(c.task_duration for c in cases) / len(cases):.1f} s.",
+        f"{tokens[0]:.0f} tokens in, {tokens[1]:.0f} out, "
+        f"{sum(c.task_duration for c in cases) / len(cases):.1f} s{waits}.",
         f"- If it were paid, US$ {cost:.2f} per thousand conversations at the public price of {priced} on Groq.",
     ]
     return "\n\n".join(
