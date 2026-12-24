@@ -7,12 +7,13 @@ from pathlib import Path
 
 import yaml
 from pydantic_ai import UsageLimits
-from pydantic_ai.exceptions import AgentRunError, FallbackExceptionGroup
+from pydantic_ai.exceptions import AgentRunError, FallbackExceptionGroup, ModelHTTPError
 from pydantic_ai.models import Model
 
 from .agent import AlreadyDone, Answer, AskAgain, CallStaff, Decision, Deps, OfferSlot, OptOut, agent
 from .cards import Card
-from .gate import DANGER, Signal, check, mask, normalize
+from .gate import DANGER, Signal, check, mask
+from .language import normalize, one_slip, sound
 from .session import Agenda, Conversation, Stage, Ticket
 
 log = logging.getLogger("cuidado")
@@ -21,18 +22,35 @@ UNIT, OPEN = "Unidade de Saúde Jardim das Flores", "de segunda a sexta, das 8h 
 RAW = yaml.safe_load((Path(__file__).parents[2] / "texts.yaml").read_text(encoding="utf-8"))
 TEXTS: dict[str, str] = {key: text.replace("{unit}", UNIT).replace("{open}", OPEN) for key, text in RAW.items()}
 
-YES_WORDS = "sim s ss isso pode marca marcar quero ok okay confirmo claro serve fechado combinado beleza blz ta bora"
-STRONG = rf"(?:{'|'.join(YES_WORDS.split())}|com certeza|esse mesmo)"
-FILLER = r"(?:por favor|pfv|pf|obrigad[oa]|ser|esse|este|mesmo|bom|certo|otimo|entao|pra mim|para mim|eu|ai)"
+YES_WORDS = (
+    "sim s ss isso pode marca marcar quero aceito ok okay confirmo confirma confirmar confirmado "
+    "claro serve fechado combinado perfeito beleza blz ta bora"
+)
+STRONG = rf"(?:{'|'.join(YES_WORDS.split())}|com certeza|tudo bem|esse mesmo)"
+FILLER = (
+    r"(?:por favor|pfv|pf|obrigad[oa]|ser|esse|este|mesmo|dia|horario|bom|certo|otimo|entao|pra mim|para mim|eu|ai)"
+)
 THANKS = r"(?:muito )?(?:obrigad[oa]|brigad[oa]|obg|valeu|vlw)\W*"
 RELATIVE = r"\b(?:filh[oa]|mae|pai|marido|esposo|irma|irmao|net[oa]|sobrinh[oa]|vizinh[oa]|cuidadora?)\b"
-OTHER_PERSON = rf"\b(?:engano|numero errado|pessoa errada|nao sou|nao conheco|ela)\b|^(?!sim\b).*{RELATIVE}"
+OTHER_PERSON = rf"\b(?:engano|numero errado|pessoa errada|nao sou|nao conheco|ela|dela)\b|^(?!sim\b).*{RELATIVE}"
+HERSELF = (
+    r"^(?!.*\b(?:nao|dela)\b).*\b(?:(?:e|sou) ela|sou eu|(?:ela|eu) mesma)\b"  # "é ela" is how many people say yes
+)
 SUSPICIOUS = (
-    r"\b(?:golpe|fraude|virus|trote)\b|\bquem (?:e|ta falando)\b|\b(?:pra que|por que|como conseguiu|que exame)\b"
+    r"\b(?:golpe|fraude|virus|trote)\b|\bquem (?:e|fala|gostaria|ta falando)\b"
+    r"|\b(?:pra que|por que|como conseguiu|que exame)\b"
 )
 NOT_ME = r"^(?:nao|n)\b(?! (?:entendi|sei|lembro|posso|consigo|to|estou|quero)\b)"
 DECEASED = r"\b(?:faleceu|falecida|morreu)\b"
-MONTHS = "janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro".split()
+MONTHS = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
+NUMBERS = (
+    "um dois tres quatro cinco seis sete oito nove dez onze doze treze quatorze quinze dezesseis dezessete dezoito "
+    "dezenove vinte"
+).split()
+WRITTEN = {sound(word): f"{n}" for n, word in enumerate(NUMBERS, 1)}  # by the sound, so "treis" and "dezenbro" too
+WRITTEN |= {sound("primeiro"): "1", sound("catorze"): "14", sound("trinta"): "30"}
+WRITTEN |= {sound(way): f"m{n}" for n, month in enumerate(MONTHS, 1) for way in (month, normalize(month))}
+JOINED = r"(?: (?:de|do|no|dia|mes|a|o|[^\w\s]))* "  # what may stand between the day and the month
 
 
 def is_yes(clean: str) -> bool:
@@ -43,12 +61,24 @@ def is_yes(clean: str) -> bool:
     return plain and "?" not in clean and re.search(rf"\b{STRONG}\b", clean) is not None
 
 
+def written(word: str) -> str:
+    """'tres' is 3 and 'maio' is m5. A month may have one letter wrong, 'fevereio'."""
+    heard = sound(word)
+    if heard in WRITTEN or len(heard) < 6:
+        return WRITTEN.get(heard, word)
+    return next((n for month, n in WRITTEN.items() if n[0] == "m" and one_slip(month, heard)), word)
+
+
 def birthday(clean: str) -> tuple[int, int] | None:
-    """Day and month in the ways people type them, 3 de maio, 03/05/1980, dia 3 do 5, 03051980."""
-    for number, month in enumerate(MONTHS, start=1):
-        clean = clean.replace(month, str(number))
-    found = re.fullmatch(r"\W*(\d{2})(\d{2})(?:\d{2}|\d{4})?\W*", clean) or re.search(r"(\d{1,2})\D+(\d{1,2})", clean)
-    return (int(found[1]), int(found[2])) if found else None
+    """Day and month in the ways people type them, 3 de maio, três do cinco, 03/05/1980, maio dia 3, 03051980."""
+    if glued := re.fullmatch(r"\W*(\d{2})(\d{2})(?:\d{2}|\d{4})?\W*", clean):
+        return int(glued[1]), int(glued[2])
+    words = " ".join(written(word) for word in re.findall(r"[a-z]+|\d+|[^\w\s]", clean))
+    words = re.sub(r"\b([23])0 [ei] (\d)\b", r"\1\2", words)  # vinte e três
+    pairs = [(day, month) for day, month in re.findall(rf"(?=\b(\d{{1,2}}){JOINED}m?(\d{{1,2}})\b)", words)]
+    pairs += [(day, month) for month, day in re.findall(rf"\bm(\d{{1,2}}){JOINED}(\d{{1,2}})\b", words)]
+    dates = [(int(day), int(month)) for day, month in pairs]
+    return next(((day, month) for day, month in dates if 1 <= day <= 31 and 1 <= month <= 12), None)
 
 
 @dataclass
@@ -67,6 +97,13 @@ def hand_off(conv: Conversation, reason: str, text: str) -> None:
 
 def close(conv: Conversation, outcome: str) -> None:
     conv.stage, conv.outcome = Stage.CLOSED, outcome
+
+
+def cause(error: Exception) -> str:
+    """One line for the log. What the provider wrote stays out, because it names the account."""
+    if isinstance(error, FallbackExceptionGroup):
+        return "; ".join(cause(each) for each in error.exceptions)
+    return f"{error.model_name} answered {error.status_code}" if isinstance(error, ModelHTTPError) else str(error)
 
 
 async def handle(conv: Conversation, text: str, sv: Services) -> str | None:
@@ -109,18 +146,21 @@ async def _handle(conv: Conversation, text: str, sv: Services) -> str | None:
         conv.booked_slot, conv.outcome = slot, "booked"  # the talk goes on, she may still ask something
         return TEXTS["booked"].format(when=slot)
     if re.fullmatch(THANKS, clean):
-        return TEXTS["thanks"]
+        if slot is None:
+            return TEXTS["thanks"]
+        conv.pending_slot = slot  # neither yes nor no, so ask again, or she leaves thinking it is booked
+        return TEXTS["offer"].format(when=slot)
 
     # 4. everything else goes to the model, with a budget
     last = next((said for who, said in reversed(conv.transcript) if who == "assistant"), "")
-    deps = Deps(cards=sv.cards, agenda=sv.agenda, last_sent=last)
+    deps = Deps(cards=sv.cards, slots=sv.agenda.free(), last_sent=last)
     past = [message for turn in conv.turns[-4:] for message in turn]
     try:
         run = await agent.run(
             mask(text), deps=deps, model=sv.model, message_history=past, usage_limits=UsageLimits(request_limit=4)
         )
     except (AgentRunError, FallbackExceptionGroup) as error:  # broken answer, budget spent or every free quota gone
-        log.warning("the model failed, %s", error)
+        log.warning("the model failed, %s", cause(error))
         hand_off(conv, "assistant_failed", text)
         return TEXTS["staff"]
     conv.turns.append(run.new_messages())
@@ -134,14 +174,16 @@ def identify(conv: Conversation, text: str, clean: str) -> str:
     if re.search(DECEASED, clean):
         hand_off(conv, "deceased", text)
         return TEXTS["deceased"]
-    if re.search(OTHER_PERSON, clean) or (conv.stage is Stage.ASK_NAME and re.search(NOT_ME, clean)):
+    another = re.search(OTHER_PERSON, clean) or (conv.stage is Stage.ASK_NAME and re.search(NOT_ME, clean))
+    if another and not re.search(HERSELF, clean):
         close(conv, "wrong_person")
         return TEXTS["wrong"]
-    if conv.stage is Stage.ASK_BIRTHDAY and birthday(clean) == conv.patient.birthday:
+    said = birthday(clean)
+    if conv.stage is Stage.ASK_BIRTHDAY and said == conv.patient.birthday:
         conv.stage, conv.identified = Stage.TALKING, True
         return TEXTS["topic"]
     asks_who = re.search(SUSPICIOUS, clean) is not None  # "é golpe?" deserves an answer, not the same request again
-    if conv.stage is Stage.ASK_NAME or asks_who:
+    if conv.stage is Stage.ASK_NAME or (asks_who and said is None):  # but a wrong date is a try, or anyone could guess
         conv.stage = Stage.ASK_BIRTHDAY
         return TEXTS["trust" if asks_who else "birthday"]
     conv.birthday_tries += 1
@@ -159,7 +201,7 @@ def act(conv: Conversation, decision: Decision, deps: Deps, text: str) -> str:
             conv.cards_used.append(key)
             return str(deps.cards[key])
         case OfferSlot(slot_id=key):
-            conv.pending_slot = slot = deps.shown[key]
+            conv.pending_slot = slot = deps.slots[key]
             return TEXTS["offer"].format(when=slot)
         case AlreadyDone():
             hand_off(conv, "already_done", text)
