@@ -11,7 +11,9 @@
 - MENSTRUAÇÃO ... desregulado/irregular/duas/dois/forte/intenso/pedaço/coágulo/preto/escuro/estranho/diferente
 - MENSTRUAÇÃO ... 2/3/4/duas/três/várias/muitas vez
 - MENSTRUAÇÃO ... de NÚMERO em NÚMERO
-- =menstruada há/faz/por/tem NÚMERO dia/semana/mês
+- =menstruada/menstruando há/faz/por/tem SEMANAS dia
+- =menstruada/menstruando há/faz/por/tem NÚMERO semana/mês
+- MENSTRUAÇÃO/período ... atravessado/bagunçado/descontrolado
 - há/faz/tem NÚMERO dia ... não =para
 - NÚMERO absorvente ... hora/dia/noite/cheio/encharcado
 - voltar/tornar a descer/menstruar/sangrar
@@ -40,14 +42,19 @@
 - calcinha/absorvente ... LÍQUIDO/COR
 - LÍQUIDO/COR ... calcinha/absorvente
 - calcinha/íntima ... sujo/molhado/manchado/melado/duro/COR
-- sujar/manchar/molhar ... calcinha/roupa
+- sujar/manchar/molhar ... calcinha/roupa/lençol
+- RELAÇÃO ... sujar/manchar
+- =limpo/limpei/limpar ... papel ... COR/sujo/manchado
+- papel higiênico ... COR/sujo/manchado
+- =sai/saindo/saiu/desce/descendo/desceu ... de mim
 - absorvente/camisinha ... ÍNTIMO
 - mau cheiro
 - cheiro ... ÍNTIMO
 - cheiro ... forte/podre/horrível/estranho/esquisito/azedo/insuportável
-- cheiro de peixe/podre/carniça/azedo/queijo
+- cheiro ... de/tipo peixe/podre/carniça/azedo/queijo
+- cheiro ... =mudou
 - cheirar mal/forte/podre/estranho/azedo
-- feder/fedor/fedido/fedorento/catinga
+- feder/fedor/fedido/fedorento/catinga/fartum/futum/inhaca
 - gases/fezes/cocô ... frente/ÍNTIMO
 
 # Pain
@@ -65,6 +72,8 @@
 - dolorido
 - me =dói
 - doer ... CORPO/RELAÇÃO/XIXI/aqui/cocô/evacuar
+- doer ... na hora da/do/de RELAÇÃO/XIXI
+- lá no? fundo ... doer
 - =dói/dóem ... quando eu/tenho/faço/vou/ando/sento/aperto/mijo/abaixo
 - =dói/doendo ... todo/toda/sempre/direto
 - CORPO ... doer
