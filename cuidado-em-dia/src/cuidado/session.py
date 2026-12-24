@@ -37,7 +37,7 @@ class Slot:
 class Ticket:
     patient_id: int
     reasons: list[str]
-    last_message: str
+    messages: list[str]  # what she wrote from there on, and the first one opened the ticket
     identified: bool  # false means the unit must confirm who it is before mentioning the exam
 
 
