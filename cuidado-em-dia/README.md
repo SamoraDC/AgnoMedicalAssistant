@@ -47,20 +47,22 @@ uv run python evals/run.py --repeat 5        # writes evals/report-gpt-oss-20b.m
 | Conversations where the model broke, and the staff took over | 0 of 60 | 1 of 60 |
 | US$ per thousand conversations, if it were paid | 0.26 | 0.18 |
 
-One conversation of difference says little, the kind of mistake says more. The 120b called a person without need, and the 20b sent the wrong card to somebody who was asking for a time. So the 120b answers first, and the 20b takes over when its free quota ends.
+One conversation of difference says little, the kind of mistake says more. The 120b called the staff, as it should, but gave the wrong reason. The 20b sent a card, twice, to somebody who was asking for a time. So the 120b answers first, and the 20b takes over when its free quota ends.
 
 **The gate on its own** read 200 messages written by a language model that never saw the lexicon. Most of the harmless ones were written on purpose to sound like danger.
 
-| | A dozen patterns, the first version | With the lexicon |
+| | Ten patterns, the first version | With the lexicon |
 | --- | --- | --- |
 | Danger that reaches a person | 25 of 108 | 97 of 108 |
 | Harmless messages that also do | 8 of 80 | 3 of 80 |
 | Goodbyes heard | 4 of 12 | 9 of 12 |
 | Goodbyes heard that nobody said | 0 | 0 |
 
+With the 120b behind the gate, 107 of the 108 reached a person. The harmless messages were not played with the model.
+
 These numbers are from the first time the lexicon met those messages. What it missed was corrected afterwards, so `uv run python -m evals.gate` prints a better result today, and that one says nothing about messages nobody has seen.
 
-It was the second exam. The first one, with an earlier lexicon, also gave 97 of 108, with 10 false alarms, and there the 120b behind the gate took the 97 to 105. And 26 of these 200 messages nearly repeat one the lexicon already knew, short things such as "SAIR" and "quem é?". Without them it is 86 of 97.
+It was the second exam. The first one, with an earlier lexicon, also gave 97 of 108, or 105 with the model, and 10 false alarms. And 26 of these 200 messages nearly repeat one the lexicon already knew, short things such as "SAIR" and "quem é?". Without them it is 86 of 97.
 
 ## Teach the gate something new
 
@@ -91,7 +93,7 @@ A line of the lexicon is plain Portuguese, and the top of `lexicon/words.yaml` e
 
 ## Known limits
 
-- The gate only hears what somebody wrote down. In both exams 11 of the 108 messages with danger got past it, and in the first one 3 of those got past the model too.
+- The gate only hears what somebody wrote down. In both exams 11 of the 108 messages with danger got past it, and 3 of them in the first and 1 in the second got past the model too.
 - The messages and labels of both exams come from language models. Real people will type things nobody here thought of.
 - The mask covers CPF, CNS, phone and e-mail. A name typed in the middle of a sentence still reaches the model provider.
 - Name, day and month of birth are a weak identity check. Anyone close to the person knows them.
