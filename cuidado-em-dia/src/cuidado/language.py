@@ -6,6 +6,7 @@ from collections.abc import Iterable, Mapping
 from functools import cache
 
 STOP = "."  # where a sentence starts or ends, and nothing is matched across it
+MORE = r"(?<!\S)mas (?=(?:\.|receber|mensagem|mensagens|lembrete|lembretes|aviso|avisos|nada|viver|sofrer) )"  # "mais"
 JOINTS = r"(?<!\S)(?:mas|porem|so que|entao|porque|pois) |(?<= nada nao )"  # "não é nada não é só um sangramento"
 SLASHED = {"c": "com ", "s": "sem ", "p": "para "}
 LAUGHTER = r"\b(?:k{2,}|(?:rs){2,}s?|(?:h[aeiu]){2,}h?)\b"  # as good as a full stop
@@ -165,6 +166,10 @@ class Reader:
             return self.typed[plain]
         if heard in self.sounds:
             return self.sounds[heard]
+        if (short := re.sub(r"(.)\1$", r"\1", plain)) in self.known:  # vivaa
+            return short
+        if len(plain) > 4 and plain[-2:] == "no" and plain[:-1] + "do" in self.known:  # esperano, saino
+            return plain[:-1] + "do"
         if len(heard) < 6:
             return plain
         return next((word for other, word in self.long_sounds.items() if one_slip(other, heard)), plain)
@@ -178,5 +183,5 @@ class Reader:
         found = re.findall(r"[^\W\d_]+|\d+|[^\w\s]|\n", text)
         words = [self.word(piece) if piece[0].isalnum() else STOP for piece in found]
         text = re.sub(NUM, "nao ", " ".join([STOP, *words, STOP, ""]))
-        text = re.sub(JOINTS, f"{STOP} ", text)
+        text = re.sub(JOINTS, f"{STOP} ", re.sub(MORE, "mais ", text))
         return re.sub(r"(?:\. ){2,}", ". ", text)
