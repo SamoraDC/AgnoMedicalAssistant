@@ -65,11 +65,11 @@ class Agenda:
     def __init__(self, slots: list[Slot]):
         self.slots = {s.id: s for s in slots}
 
-    def free(self, period: str = "any") -> list[Slot]:
-        def fits(s: Slot) -> bool:
-            return period == "any" or (period == "morning") == (s.starts_at.hour < 12)
-
-        return sorted((s for s in self.slots.values() if s.taken_by is None and fits(s)), key=lambda s: s.starts_at)[:3]
+    def free(self, each: int = 3) -> dict[int, Slot]:
+        """The first ones of the morning and the first ones of the afternoon, in order."""
+        free = sorted((s for s in self.slots.values() if s.taken_by is None), key=lambda s: s.starts_at)
+        morning, afternoon = [s for s in free if s.starts_at.hour < 12], [s for s in free if s.starts_at.hour >= 12]
+        return {s.id: s for s in sorted(morning[:each] + afternoon[:each], key=lambda s: s.starts_at)}
 
     def book(self, slot_id: int, patient_id: int) -> bool:
         slot = self.slots[slot_id]
