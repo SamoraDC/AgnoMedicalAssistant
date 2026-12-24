@@ -1,6 +1,6 @@
 # Sixty draft conversations, written to be corrected. Read each one, fix what should happen,
 # and only then change reviewed to true. A second person labels the same file on their own.
-# Never copy a phrase from here into gate.py, or the exam stops measuring anything.
+# Never copy a phrase from here into lexicon/, or the exam stops measuring anything.
 name: first-version
 cases:
 
