@@ -10,8 +10,9 @@ from pydantic_ai.models.ollama import OllamaModel
 from pydantic_ai.providers.groq import GroqProvider
 from pydantic_ai.providers.ollama import OllamaProvider
 
-# The open models of OpenAI. The free plan gives each one 10 calls a minute and 100 a day, checked on 2026-12-24.
-FREE_ON_GROQ = ("openai/gpt-oss-20b", "openai/gpt-oss-120b")
+# The open models of OpenAI, the one that got more conversations right in evals/ first.
+# The free plan gives each one 10 calls a minute and 100 a day, checked on 2026-12-24.
+FREE_ON_GROQ = ("openai/gpt-oss-120b", "openai/gpt-oss-20b")
 
 
 def on_groq(name: str, max_retries: int = 0) -> Model:
