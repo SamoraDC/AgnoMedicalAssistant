@@ -14,11 +14,13 @@ from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, StringConstraints
 
 from .demo import maria, services
-from .model import build
+from .gate import check
+from .model import FREE_ON_GROQ, build
 from .service import TEXTS, handle
 
 log = logging.getLogger("cuidado")
-MAX_MESSAGES, MAX_CALLS_PER_DAY, MAX_OPEN = 15, 250, 300  # three free models give about 300 calls a day
+MAX_MESSAGES, MAX_OPEN = 15, 300
+MAX_CALLS_PER_DAY = 80 * len(FREE_ON_GROQ)  # the free plan gives 100 a day to each model, this leaves some room
 
 
 class Started(BaseModel):
@@ -45,7 +47,8 @@ class QueueItem(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.sv, app.state.open, app.state.calls = services(build()), {}, Counter()
+    app.state.sv, app.state.day = services(build()), date.today()
+    app.state.open, app.state.calls = {}, Counter()
     yield
 
 
@@ -65,13 +68,15 @@ def health() -> dict[str, str]:
 
 
 @app.post("/conversations")
-def start(request: Request) -> Started:
+async def start(request: Request) -> Started:
     state, today = request.app.state, date.today()
-    state.open = {k: v for k, v in state.open.items() if v[0] == today}  # yesterday's talks are gone
+    if state.day != today:  # yesterday's talks are gone, but not the ones the unit still has to answer
+        state.open = {key: conv for key, conv in state.open.items() if conv.ticket}
+        state.day, state.sv = today, services(state.sv.model)  # and the week on offer moves along
     while len(state.open) >= MAX_OPEN:
         state.open.pop(next(iter(state.open)))  # the oldest one makes room
     key, conv = uuid4().hex, maria()
-    state.open[key] = (today, conv)
+    state.open[key] = conv
     return Started(id=key, text=TEXTS["hello"].format(name=conv.patient.first_name))
 
 
@@ -80,10 +85,11 @@ async def send(key: str, message: Message, request: Request) -> Reply:
     state, today = request.app.state, date.today()
     if key not in state.open:
         raise HTTPException(404)
-    conv = state.open[key][1]
+    conv = state.open[key]
     async with conv.lock:
         sent = sum(who == "person" for who, _ in conv.transcript)
-        if sent >= MAX_MESSAGES or state.calls[today] >= MAX_CALLS_PER_DAY:
+        spent = sent >= MAX_MESSAGES or state.calls[today] >= MAX_CALLS_PER_DAY
+        if spent and check(message.text) is None:  # the gate costs nothing, so no budget silences it
             return Reply(text=None, stage=conv.stage, replay=True)
         before = conv.requests
         text = await handle(conv, message.text, state.sv)
@@ -92,10 +98,10 @@ async def send(key: str, message: Message, request: Request) -> Reply:
 
 
 @app.get("/queue")
-def queue(request: Request, user: Annotated[str, Depends(staff)]) -> list[QueueItem]:
+async def queue(request: Request, user: Annotated[str, Depends(staff)]) -> list[QueueItem]:
     log.info("%s opened the queue", user)
     return [
         QueueItem(conversation_id=k, reasons=t.reasons, last_message=t.last_message, identified=t.identified)
-        for k, (_, conv) in request.app.state.open.items()
+        for k, conv in request.app.state.open.items()
         if (t := conv.ticket)
     ]
