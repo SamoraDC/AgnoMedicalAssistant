@@ -240,8 +240,8 @@ AI agents following Agno framework patterns:
 - `settings.py`: Pydantic-based configuration management
 
 ### Cuidado em Dia (`cuidado-em-dia/`)
-An independent project with its own dependencies, tests and [README](cuidado-em-dia/README.md). It answers, in Brazilian
-Portuguese, the replies to a cervical screening reminder.
+An independent project with its own dependencies, tests and README, in [English](cuidado-em-dia/README.en.md) and in
+[Portuguese](cuidado-em-dia/README.md). It answers, in Brazilian Portuguese, the replies to a cervical screening reminder.
 
 ## Observability
 
