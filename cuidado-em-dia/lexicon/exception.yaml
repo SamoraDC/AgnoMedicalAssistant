@@ -54,18 +54,17 @@
 - linfoma/leucemia/carcinoma/mieloma/oncologista/oncologia
 
 # No uterus or no cervix
-- =tirei/tiraram/tirou/retirei/retiraram/retirou/arranquei/arrancaram/arrancou/operei/removi/removeram/perdi ... útero/madre/ovário
-- =tive/precisei/fiz/cirurgia/mandou/mandaram/vou ... =tirar/retirar/remover/operar ... útero/madre/ovário
-- útero/madre/ovário ... =tirei/tirado/retirado/removido/tiraram/tirou
+- =tirei/tiraram/tirou/retirei/retiraram/retirou/arranquei/arrancaram/arrancou/operei/removi/removeram/perdi ... ÚTERO/ovário
+- =tive/precisei/fiz/cirurgia/mandou/mandaram/vou ... =tirar/retirar/remover/operar ... ÚTERO/ovário
+- ÚTERO/ovário ... =tirei/tirado/retirado/removido/tiraram/tirou
 - =tirei/tiraram/tirou/arranquei/arrancaram ... tudo por/lá/aqui dentro
 - =tirei/tiraram/arranquei/arrancaram ... tudo .
 - tiraram por baixo
-- sem útero/madre/colo
-- não ter mais? o? colo? de? útero/madre/colo
-- não ter mais? a? mãe do corpo
+- sem ÚTERO/colo
+- não ter mais? o? colo? de? ÚTERO/colo
 - =sou operada
 - histerectomia
-- retirada ... útero/madre/ovário
+- retirada ... ÚTERO/ovário
 - trans/transexual/travesti
 
 # An altered result, now or before
@@ -81,6 +80,7 @@
 - colposcopia/biópsia/conização
 - =caf/leep
 - cirurgia do/de cone
+- =fiz/fizeram/fazer/tiraram ... cone
 - cauterizar/cauterização
 - queimar/raspar ... ferida/colo/útero/verruga
 - ácido ... colo/útero/verruga
