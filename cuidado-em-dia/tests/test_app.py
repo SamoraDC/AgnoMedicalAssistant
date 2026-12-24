@@ -1,9 +1,14 @@
+from datetime import date, timedelta
+
 import pytest
 from fastapi.testclient import TestClient
 from pydantic_ai.exceptions import ModelHTTPError
+from pydantic_ai.models.fallback import FallbackModel
 from pydantic_ai.models.function import FunctionModel
 
 from cuidado import app as web
+from cuidado import demo
+from cuidado.model import FREE_ON_GROQ, build
 
 
 @pytest.fixture
@@ -37,6 +42,37 @@ def test_the_page_falls_back_to_a_recording_when_the_day_is_spent(client, monkey
     monkeypatch.setattr(web, "MAX_CALLS_PER_DAY", 0)
     key = client.post("/conversations").json()["id"]
     assert client.post(f"/conversations/{key}/messages", json={"text": "oi"}).json()["replay"] is True
+
+
+def test_danger_is_heard_even_when_the_day_is_spent(client, monkeypatch):
+    monkeypatch.setattr(web, "MAX_CALLS_PER_DAY", 0)  # the gate costs nothing, so no budget can silence it
+    key = client.post("/conversations").json()["id"]
+    reply = client.post(f"/conversations/{key}/messages", json={"text": "to sangrando muito"}).json()
+    assert "192" in reply["text"] and reply["replay"] is False
+    assert client.get("/queue", auth=("ana", "only-for-this-test")).json()[0]["reasons"] == ["symptom"]
+
+
+def test_a_new_day_moves_the_slots_along(client, monkeypatch):
+    class NextMonth(date):
+        @classmethod
+        def today(cls):
+            return date.today() + timedelta(days=30)
+
+    old = client.post("/conversations").json()["id"]
+    for module in (web, demo):
+        monkeypatch.setattr(module, "date", NextMonth)
+    new = client.post("/conversations").json()["id"]
+    assert all(slot.starts_at.date() > NextMonth.today() for slot in web.app.state.sv.agenda.free().values())
+    codes = [client.post(f"/conversations/{key}/messages", json={"text": "sim"}).status_code for key in (old, new)]
+    assert codes == [404, 200]  # yesterday's talks are gone
+
+
+def test_the_page_runs_on_the_models_of_openai(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "not-a-key")
+    chain = build("page")
+    assert isinstance(chain, FallbackModel)
+    assert [model.model_name for model in chain.models] == ["openai/gpt-oss-20b", "openai/gpt-oss-120b"]
+    assert web.MAX_CALLS_PER_DAY < 100 * len(FREE_ON_GROQ)  # what the free plan gives in a day
 
 
 def test_the_page_falls_back_to_a_recording_when_the_provider_says_no(client):
