@@ -1,5 +1,16 @@
 # Claude Code Configuration - SPARC Development Environment
 
+<!--
+Claude Flow is switched off in this project. Nothing was deleted:
+- its hooks wait in .claude/settings.claude-flow.json, a file Claude Code does not read on its own;
+- its MCP servers are listed in "disabledMcpjsonServers", in .claude/settings.json;
+- what this file says about it is inside comments like this one, which Claude Code leaves out too.
+
+Its hooks in one session only: claude --settings .claude/settings.claude-flow.json
+To switch it back on for good, take "env" and "hooks" back to .claude/settings.json, rename
+"disabledMcpjsonServers" to "enabledMcpjsonServers" and remove the comment marks from this file.
+-->
+
 ## 🚨 CRITICAL: CONCURRENT EXECUTION & FILE MANAGEMENT
 
 **ABSOLUTE RULES**:
@@ -17,6 +28,7 @@
 - **Bash commands**: ALWAYS batch ALL terminal operations in ONE message
 - **Memory operations**: ALWAYS batch ALL memory store/retrieve in ONE message
 
+<!-- Claude Flow, switched off
 ### 🎯 CRITICAL: Claude Code Task Tool for Agent Execution
 
 **Claude Code's Task tool is the PRIMARY way to spawn agents:**
@@ -34,6 +46,7 @@
 - `mcp__claude-flow__swarm_init` - Initialize coordination topology
 - `mcp__claude-flow__agent_spawn` - Define agent types for coordination
 - `mcp__claude-flow__task_orchestrate` - Orchestrate high-level workflows
+-->
 
 ### 📁 File Organization Rules
 
@@ -45,6 +58,7 @@
 - `/scripts` - Utility scripts
 - `/examples` - Example code
 
+<!-- Claude Flow, switched off
 ## Project Overview
 
 This project uses SPARC (Specification, Pseudocode, Architecture, Refinement, Completion) methodology with Claude-Flow orchestration for systematic Test-Driven Development.
@@ -61,6 +75,7 @@ This project uses SPARC (Specification, Pseudocode, Architecture, Refinement, Co
 - `npx claude-flow sparc batch <modes> "<task>"` - Parallel execution
 - `npx claude-flow sparc pipeline "<task>"` - Full pipeline processing
 - `npx claude-flow sparc concurrent <mode> "<tasks-file>"` - Multi-task processing
+-->
 
 ### Build Commands
 - `npm run build` - Build project
@@ -68,6 +83,7 @@ This project uses SPARC (Specification, Pseudocode, Architecture, Refinement, Co
 - `npm run lint` - Linting
 - `npm run typecheck` - Type checking
 
+<!-- Claude Flow, switched off
 ## SPARC Workflow Phases
 
 1. **Specification** - Requirements analysis (`sparc run spec-pseudocode`)
@@ -75,6 +91,7 @@ This project uses SPARC (Specification, Pseudocode, Architecture, Refinement, Co
 3. **Architecture** - System design (`sparc run architect`)
 4. **Refinement** - TDD implementation (`sparc tdd`)
 5. **Completion** - Integration (`sparc run integration`)
+-->
 
 ## Code Style & Best Practices
 
@@ -84,6 +101,7 @@ This project uses SPARC (Specification, Pseudocode, Architecture, Refinement, Co
 - **Clean Architecture**: Separate concerns
 - **Documentation**: Keep updated
 
+<!-- Claude Flow, switched off
 ## 🚀 Available Agents (54 Total)
 
 ### Core Development
@@ -343,6 +361,7 @@ Message 4: Write "file.js"
 ---
 
 Remember: **Claude Flow coordinates, Claude Code creates!**
+-->
 
 # important-instruction-reminders
 Do what has been asked; nothing more, nothing less.
