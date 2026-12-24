@@ -8,6 +8,8 @@
 - HOMEM ... =bate/batia/batendo/espanca/espancou/agride/agrediu
 - HOMEM ... socar/chutar/esmurrar
 - HOMEM ... quebrar/torcer/cortar/queimar/machucar meu/minha? dedo/braço/mão/nariz/dente/perna/costela/rosto/boca/cara
+- HOMEM ... cortar/raspar meu cabelo
+- HOMEM ... =vai/ia/quer quebrar/cortar/queimar/machucar o/a/meu/minha? dedo/braço/mão/nariz/dente/perna/costela/cara
 - HOMEM ... quebrar tudo
 - PARCEIRO ... quebrar/jogar ... prato/porta/móvel/coisa
 - HOMEM ... quebrar/torcer/cortar/queimar/machucar o/a? dedo/braço/mão/nariz/dente/perna/costela/rosto/boca/cara da/do/dela/dele
@@ -48,6 +50,7 @@
 
 # Threats
 - HOMEM ... me matar
+- HOMEM ... =mata/matar/bate/bater/machuca eu
 - =quer/querem/tentou/tentaram/tenta me matar
 - dizer/falar/jurar/prometer/ameaçar/avisar/gritar ... me matar
 - me ameaçar
@@ -77,6 +80,7 @@
 - RELAÇÃO ... a/na força
 - a/na força ... RELAÇÃO
 - me? pegar/fazer/usar/ser a/na força
+- tapar minha boca
 - me =pega/pegava/usa/usava ... =querendo
 - contra a? minha vontade
 - RELAÇÃO/HOMEM ... mesmo/quando/sem eu? não? =querendo/quero/querer/queria
@@ -114,7 +118,9 @@
 - PARCEIRO ... =esconde/escondeu/toma/tomou/quebra/quebrou/rasga/rasgou ... celular/dinheiro/cartão/documento/chave/roupa
 - PARCEIRO ... =pega/pegava/toma/tomou/fica ... meu/minha cartão/documento/dinheiro/salário/benefício/bolsa
 - PARCEIRO ... =controla/olha/mexe/vigia/revista/vasculha/fuça/lê ... celular/telefone/zap/mensagem/dinheiro/tudo
+- PARCEIRO ... quebrar ... meu/minha celular/telefone/cartão/documento/coisa
 - PARCEIRO ... rondar/perseguir/trancar/vigiar
+- =ex ... me esperar/seguir/procurar/rondar/cercar
 - cheirar minha/minhas roupa/calcinha
 - esconder/sumir/jogar ... anticoncepcional
 - =quem =manda/decide/resolve tudo? aqui? é? =ele
