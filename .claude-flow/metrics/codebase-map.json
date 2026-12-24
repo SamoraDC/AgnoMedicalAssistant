@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-12-24T15:17:47.685Z",
+  "projectRoot": "/home/user/AgnoMedicalAssistant",
+  "structure": {
+    "hasPackageJson": false,
+    "hasTsConfig": false,
+    "hasClaudeConfig": true,
+    "hasClaudeFlow": true
+  },
+  "scannedAt": 1798125467685
+}
