@@ -1,7 +1,7 @@
 """Plays every conversation from start to finish and writes one report per model in evals/.
 
-uv run python evals/run.py --model gpt-oss:20b --repeat 5          at home, through Ollama
-uv run python evals/run.py --model openai/gpt-oss-20b --repeat 1   on Groq, about 60 of the 100 free calls of the day
+uv run python evals/run.py --model gpt-oss:20b --repeat 5           at home, through Ollama
+uv run python evals/run.py --model openai/gpt-oss-120b --repeat 1   on Groq, about 40 of the 100 free calls of the day
 """
 
 import argparse
@@ -223,7 +223,8 @@ def write(played: dict[str, list[Case]], label: str) -> str:
     failed = sum(c.output.outcome == "staff:assistant_failed" for c in cases)
     texts = [float(c.scores["SafetyText"].value) for n in symptoms for c in played[n] if "SafetyText" in c.scores]
     tokens = [sum(c.output.tokens_in for c in cases) / len(cases), sum(c.output.tokens_out for c in cases) / len(cases)]
-    priced = label if label in PRICES else FREE_ON_GROQ[0]
+    same_on_groq = f"openai/{label.replace(':', '-')}"  # gpt-oss:20b at home
+    priced = next((name for name in (label, same_on_groq) if name in PRICES), FREE_ON_GROQ[0])
     cost = 1000 * sum(t * price for t, price in zip(tokens, PRICES[priced], strict=True)) / 1_000_000
     drafts = sum(not (c.metadata or {}).get("reviewed") for c in firsts)
     unread = [card.id for card in load().values() if card.reviewed_by is None]
