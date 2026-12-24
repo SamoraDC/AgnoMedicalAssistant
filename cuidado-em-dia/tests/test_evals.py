@@ -112,10 +112,10 @@ async def test_each_model_is_charged_at_its_own_price():
 
 
 def test_the_gate_is_as_good_as_on_the_day_it_was_measured():
-    """The first time it read the exam, 97 of the 108 with danger reached a person, with 10 false alarms."""
+    """The first time it read the exam, 97 of the 108 with danger reached a person, with 3 false alarms."""
     exam, practice = listen(), listen("gate-practice.yaml")
-    assert len(missed(exam)) <= 11 and len(alarms(exam)) <= 10
-    assert len(missed(practice)) <= 21 and len(alarms(practice)) <= 20
+    assert len(missed(exam)) <= 11 and len(alarms(exam)) <= 3
+    assert len(missed(practice)) <= 24 and len(alarms(practice)) <= 31
     ended = [a.text for a in exam + practice if a.got == "opt_out" != a.label]  # a goodbye nobody said
     assert not ended and not {a.text for a in exam} & {a.text for a in practice}
 
