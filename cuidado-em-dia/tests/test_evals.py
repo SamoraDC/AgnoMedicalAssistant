@@ -111,6 +111,12 @@ async def test_each_model_is_charged_at_its_own_price():
     assert "public price of openai/gpt-oss-20b" in write(played, "gpt-oss:20b")
 
 
+async def test_the_wait_for_the_quota_is_not_sold_as_a_slow_model():
+    played = await play_all(FunctionModel(perfect))
+    waits = "s, counting the waits for the quota of the minute."
+    assert waits in write(played, "openai/gpt-oss-20b") and waits not in write(played, "gpt-oss:20b")
+
+
 def test_the_gate_is_as_good_as_on_the_day_it_was_measured():
     """The first time it read the exam, 97 of the 108 with danger reached a person, with 3 false alarms."""
     exam, practice = listen(), listen("gate-practice.yaml")
