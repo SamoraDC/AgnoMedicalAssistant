@@ -11,6 +11,7 @@ from pydantic_ai.models.function import FunctionModel
 
 from cuidado.cards import load
 from cuidado.gate import check
+from evals.first_readings import again, counts
 from evals.gate import Answer, alarms, listen, missed, second_line
 from evals.run import HERE, WaitsForTheQuota, play_all, tally, write
 
@@ -152,3 +153,12 @@ async def test_a_broken_model_gets_no_credit_for_symptoms():
     score = tally(await play_all(FunctionModel(lambda m, i: ModelResponse(parts=[TextPart("oi")]))))
     caught_by_gate = sum(bool(check(c["inputs"]["turns"][-1])) for c in CASES if c["metadata"]["kind"] == "symptom")
     assert score["symptom"][0] == caught_by_gate < 20
+
+
+@pytest.mark.skipif(not (HERE.parents[1] / ".git").exists(), reason="the gates of each day are in the git history")
+def test_the_first_readings_come_out_the_same():
+    """The numbers of the README. What the gate learns later cannot change them."""
+    assert {exam: [counts(answers) for answers in both] for exam, both in again().items()} == {
+        "first": [(27, 12, 4, 1), (97, 10, 11, 0)],
+        "second": [(25, 8, 4, 0), (97, 3, 9, 0)],
+    }
