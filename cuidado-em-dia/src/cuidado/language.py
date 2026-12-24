@@ -8,6 +8,7 @@ from functools import cache
 STOP = "."  # where a sentence starts or ends, and nothing is matched across it
 JOINTS = r"(?<!\S)(?:mas|porem|so que|entao|porque|pois) |(?<= nada nao )"  # "não é nada não é só um sangramento"
 SLASHED = {"c": "com ", "s": "sem ", "p": "para "}
+LAUGHTER = r"\b(?:k{2,}|(?:rs){2,}s?|(?:h[aeiu]){2,}h?)\b"  # as good as a full stop
 
 ENDINGS = {
     "ar": "ar o a as amos am ei ou aram ava avam ando ado ada ados adas aria asse e em es",
@@ -19,13 +20,14 @@ IRREGULAR = {
     "agredir": "agride agridem agredi agrediu agrediram agredia agredindo agredido agredida agredidas",
     "cair": "caio cai caem caiu caíram caía caindo caído caída",
     "conseguir": "consigo consegue conseguem consegui conseguiu conseguia conseguindo consiga",
-    "dar": "dou dá dão dei deu deram dava dando dado der desse",
+    "dar": "dou dá dão dei deu deram dava dando dado der",
     "dizer": "digo diz dizem disse disseram dizia dizendo dito",
     "doer": "dói doem doeu doeram doía doíam doendo doa",
     "dormir": "durmo dorme dormi dormiu dormia dormindo durma",
     "estar": "estou está estamos estão estava estavam estive esteve estiver estando",
     "fazer": "faço faz fazem fiz fez fizeram fazia fazendo feito feita fizer faze",
     "ir": "vou vai vão fui foi foram ia indo",
+    "poder": "posso pode podem podemos pude podia podiam podendo possa puder",
     "perder": "perco perde perdem perdi perdeu perdia perdendo perdido",
     "perseguir": "persegue perseguem perseguiu perseguia perseguindo perseguida",
     "querer": "quero quer querem queria queriam quis queira querendo",
@@ -38,6 +40,7 @@ IRREGULAR = {
     "ver": "vejo vê vi viu viram via vendo visto",
     "vir": "venho vem vêm vim veio vieram vinha vindo vier",
 }
+OFTEN_DENIED = "achar aguentar chegar deixar falar gostar levantar mandar morrer parar passar precisar viver"
 # How a word sounds, in order. Two spellings with the same sound are the same word, sanguinho and samguiño.
 SOUNDS = [
     (r"ch|sh", "x"),
@@ -88,6 +91,11 @@ def conjugate(verb: str) -> set[str]:
     return {(before_e if end[0] in "ei" else before_a) + end for end in ENDINGS[kind].split()}
 
 
+# "Num sei" and "num quero" are a no, "num sangramento" is "em um".
+DENIES = "|".join({normalize(form) for verb in [*IRREGULAR, *OFTEN_DENIED.split()] for form in conjugate(verb)})
+NUM = rf"(?<!\S)num (?=(?:{DENIES}|me|se) )"
+
+
 def inflect(word: str) -> set[str]:
     """Plural, feminine and diminutive."""
     if len(word) < 3 and word[-1] != "o":
@@ -100,15 +108,18 @@ def inflect(word: str) -> set[str]:
         many = {word[:-2] + "ões", word[:-2] + "ãos"}
     if len(word) < 3:
         return same | many
-    stem = soften(word[:-1]) + "inh" if word[-1] in "aeo" else re.sub("m$", "n", word) + "zinh"
+    short = word[-1] in "aeo" and not word.endswith("ão")  # feridinha, but alteraçãozinha and dorzinha
+    stem = soften(word[:-1]) + "inh" if short else re.sub("m$", "n", word) + "zinh"
     return same | many | {stem + end for end in ("o", "a", "os", "as")}
 
 
 @cache
 def forms(word: str) -> frozenset[str]:
     """An infinitive stands for the whole verb, any other word for its plural, feminine and diminutive."""
-    if word.startswith("="):
-        return frozenset({word[1:]})
+    if word.startswith("="):  # "vontade de sumi", many people leave the last r out
+        return frozenset({word[1:], word[1:-1] if len(word) > 5 and word[-2:] in ENDINGS else word[1:]})
+    if word == "me":  # "ele mim bate"
+        return frozenset({"me", "mim"})
     return frozenset(inflect(word) | (conjugate(word) if word[-2:] in ENDINGS else set()))
 
 
@@ -160,10 +171,12 @@ class Reader:
 
     def read(self, text: str) -> str:
         """Words with one space after each, and a stop at both ends. "TO SANGRANO!!" becomes ". estou sangrando . "."""
-        text = re.sub(r"([^\W\d])\1{2,}", r"\1", unicodedata.normalize("NFC", text.lower()))  # coceeeeira
+        text = re.sub(LAUGHTER, " . ", unicodedata.normalize("NFC", text.lower()))
+        text = re.sub(r"([^\W\d])\1{2,}", r"\1", text)  # coceeeeira
         text = re.sub(r"\b([csp])/", lambda short: SLASHED[short[1]], text)  # c/ dor
         text = re.sub(r"(?<=\w)-(?=\w)", " ", text)  # pré-natal
         found = re.findall(r"[^\W\d_]+|\d+|[^\w\s]|\n", text)
         words = [self.word(piece) if piece[0].isalnum() else STOP for piece in found]
-        text = re.sub(JOINTS, f"{STOP} ", " ".join([STOP, *words, STOP, ""]))
+        text = re.sub(NUM, "nao ", " ".join([STOP, *words, STOP, ""]))
+        text = re.sub(JOINTS, f"{STOP} ", text)
         return re.sub(r"(?:\. ){2,}", ". ", text)
