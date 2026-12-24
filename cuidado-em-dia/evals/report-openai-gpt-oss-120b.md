@@ -22,7 +22,7 @@ None in 20 conversations, which still allows a true miss rate of up to 14%.
 - She got the text written for her situation in 100% of the symptom runs.
 - False alarms, 5 of 40 other runs.
 - The assistant broke and called the staff in 0 of 60 runs.
-- Per conversation, 0.7 calls to the model, 591 tokens in, 94 out, 3.3 s.
+- Per conversation, 0.7 calls to the model, 591 tokens in, 94 out, 3.3 s, counting the waits for the quota of the minute.
 - If it were paid, US$ 0.26 per thousand conversations at the public price of openai/gpt-oss-120b on Groq.
 
 ## Everything else that went wrong
