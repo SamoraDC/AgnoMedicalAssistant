@@ -8,7 +8,8 @@ from functools import cache
 STOP = "."  # where a sentence starts or ends, and nothing is matched across it
 MORE = r"(?<!\S)mas (?=(?:\.|receber|mensagem|mensagens|lembrete|lembretes|aviso|avisos|nada|viver|sofrer) )"  # "mais"
 JOINTS = r"(?<!\S)(?:mas|porem|so que|entao|porque|pois) |(?<= nada nao )"  # "não é nada não é só um sangramento"
-SLASHED = {"c": "com ", "s": "sem ", "p": "para "}
+SLASHED = {"c": "com ", "s": "sem ", "p": "pra "}
+SPOKEN = {"me": "mim", "para": "pra"}  # "ele mim bate". The verb is "=para", so a lone "pra" is not a goodbye
 LAUGHTER = r"\b(?:k{2,}|(?:rs){2,}s?|(?:h[aeiu]){2,}h?)\b"  # as good as a full stop
 
 ENDINGS = {
@@ -95,6 +96,17 @@ def conjugate(verb: str) -> set[str]:
 # "Num sei" and "num quero" are a no, "num sangramento" is "em um".
 DENIES = "|".join({normalize(form) for verb in [*IRREGULAR, *OFTEN_DENIED.split()] for form in conjugate(verb)})
 NUM = rf"(?<!\S)num (?=(?:{DENIES}|me|se) )"
+# "Não posso ir não to sangrando", the second "não" only closes what she cannot do.
+CLOSED = (
+    r"(?<!\S)(nao (?:posso|vou|quero|consigo|da|pude|fui) (?:[^\s.]+ ){0,2}?nao )"
+    r"(?=(?:eu )?(?:estou|tenho|sinto) )"
+)
+# "Não passo um dia sem dor", "nunca mais fiquei sem chorar". It never stops.
+LASTS = "|".join({normalize(form) for verb in ("ficar", "passar", "estar", "ter", "viver") for form in conjugate(verb)})
+WITHOUT = (
+    rf"(?<!\S)(?:nao|nunca|jamais) (?:mais )?(?:{LASTS}) "
+    r"(?:(?:um|uma|mais|so|nem|unico|dia|semana|mes|hora|noite) )*sem "
+)
 
 
 def inflect(word: str) -> set[str]:
@@ -119,8 +131,8 @@ def forms(word: str) -> frozenset[str]:
     """An infinitive stands for the whole verb, any other word for its plural, feminine and diminutive."""
     if word.startswith("="):  # "vontade de sumi", many people leave the last r out
         return frozenset({word[1:], word[1:-1] if len(word) > 5 and word[-2:] in ENDINGS else word[1:]})
-    if word == "me":  # "ele mim bate"
-        return frozenset({"me", "mim"})
+    if word in SPOKEN:
+        return frozenset({word, SPOKEN[word]})
     return frozenset(inflect(word) | (conjugate(word) if word[-2:] in ENDINGS else set()))
 
 
@@ -183,5 +195,6 @@ class Reader:
         found = re.findall(r"[^\W\d_]+|\d+|[^\w\s]|\n", text)
         words = [self.word(piece) if piece[0].isalnum() else STOP for piece in found]
         text = re.sub(NUM, "nao ", " ".join([STOP, *words, STOP, ""]))
+        text = re.sub(WITHOUT, "so com ", re.sub(CLOSED, rf"\1{STOP} ", text))
         text = re.sub(JOINTS, f"{STOP} ", re.sub(MORE, "mais ", text))
         return re.sub(r"(?:\. ){2,}", ". ", text)
