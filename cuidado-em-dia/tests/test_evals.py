@@ -1,5 +1,6 @@
 """Tests the exam itself. It is only useful if a perfect model passes and a lazy or broken one does not."""
 
+import asyncio
 import re
 
 import pytest
@@ -93,8 +94,17 @@ def refusing(times: int, seconds: str) -> FunctionModel:
     return model
 
 
-async def test_the_quota_of_the_minute_is_not_a_mistake_of_the_model():
-    played = await play_all(WaitsForTheQuota(refusing(3, "0.01")), parallel=1)
+@pytest.mark.parametrize(("asked", "waited"), [("7", 7), ("soon", 10)])  # what is not a number waits ten seconds
+async def test_the_quota_of_the_minute_is_not_a_mistake_of_the_model(asked, waited, monkeypatch):
+    waits, sleep = [], asyncio.sleep
+
+    async def quick(seconds: float) -> None:
+        waits.append(seconds)
+        await sleep(0)
+
+    monkeypatch.setattr(asyncio, "sleep", quick)
+    played = await play_all(WaitsForTheQuota(refusing(3, asked)), parallel=1)
+    assert [seconds for seconds in waits if seconds] == [waited] * 3
     assert tally(played) == {kind: (n, n) for kind, n in SIZE.items()}
 
 
