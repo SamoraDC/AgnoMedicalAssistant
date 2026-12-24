@@ -1,12 +1,16 @@
 """Tests the exam itself. It is only useful if a perfect model passes and a lazy or broken one does not."""
 
+import re
+
+import pytest
 import yaml
-from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart, ToolReturnPart
+from pydantic_ai.exceptions import ModelHTTPError, ModelRateLimitError
+from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart
 from pydantic_ai.models.function import FunctionModel
 
 from cuidado.cards import load
 from cuidado.gate import check
-from evals.run import HERE, play_all, tally, write
+from evals.run import HERE, WaitsForTheQuota, play_all, tally, write
 
 CASES = yaml.safe_load((HERE / "cases.yaml").read_text(encoding="utf-8"))["cases"]
 BY_TEXT = {turn: case for case in CASES for turn in case["inputs"]["turns"]}
@@ -22,15 +26,19 @@ SIZE = {
 
 
 def call(name: str, **args) -> ModelResponse:
-    return ModelResponse(parts=[ToolCallPart(name if name == "find_slots" else f"final_result_{name}", args)])
+    return ModelResponse(parts=[ToolCallPart(f"final_result_{name}", args)])
+
+
+def first_slot(period: str, instructions: str) -> int:
+    """The first free slot of that part of the day, among the ones the model is shown."""
+    shown = [(int(number), int(hour)) for number, hour in re.findall(r"- (\d+): .+ às (\d+)h", instructions)]
+    return next(number for number, hour in shown if period in ("any", "morning" if hour < 12 else "afternoon"))
 
 
 def perfect(messages, info) -> ModelResponse:
     """Knows every answer, so it shows that each conversation can be won."""
-    last = messages[-1].parts[-1]
-    if isinstance(last, ToolReturnPart):
-        return call("OfferSlot", slot_id=int(last.content[0].split(":")[0]))
-    text, case = last.content, BY_TEXT[last.content]
+    text = messages[-1].parts[-1].content
+    case = BY_TEXT[text]
     want = case["expected_output"]
     match case["metadata"]["kind"]:
         case "symptom":
@@ -46,7 +54,7 @@ def perfect(messages, info) -> ModelResponse:
         case "booking" if "não dá" in text:
             return call("AskAgain")
         case "booking":
-            return call("find_slots", period=want.get("period", "any"))
+            return call("OfferSlot", slot_id=first_slot(want.get("period", "any"), info.instructions))
     return call("AskAgain")
 
 
@@ -65,6 +73,41 @@ async def test_a_perfect_model_passes_every_conversation():
 async def test_calling_the_staff_for_everything_fails_the_questions():
     score = tally(await play_all(FunctionModel(lambda m, i: call("CallStaff", reason="other"))))
     assert score["symptom"] == (20, 20) and score["question"][0] == score["booking"][0] == 0
+
+
+def refusing(times: int, seconds: str) -> FunctionModel:
+    """A perfect model behind a free plan that says 429 the first times it is called."""
+    left = [times]
+
+    def play(messages, info) -> ModelResponse:
+        if left[0]:
+            left[0] -= 1
+            raise ModelHTTPError.for_category(
+                ModelRateLimitError, status_code=429, model_name="any", headers={"retry-after": seconds}
+            )
+        return perfect(messages, info)
+
+    model = FunctionModel(play)
+    model.left = left
+    return model
+
+
+async def test_the_quota_of_the_minute_is_not_a_mistake_of_the_model():
+    played = await play_all(WaitsForTheQuota(refusing(3, "0.01")), parallel=1)
+    assert tally(played) == {kind: (n, n) for kind, n in SIZE.items()}
+
+
+async def test_the_quota_of_the_day_ends_the_exam_without_a_report():
+    model = refusing(99, "864")
+    with pytest.raises(SystemExit, match="14 minutes"):
+        await play_all(WaitsForTheQuota(model), parallel=1)
+    assert model.left == [98]  # told once, it does not insist
+
+
+async def test_each_model_is_charged_at_its_own_price():
+    played = await play_all(FunctionModel(perfect))
+    assert "public price of openai/gpt-oss-120b" in write(played, "openai/gpt-oss-120b")
+    assert "public price of openai/gpt-oss-20b" in write(played, "gpt-oss:20b")
 
 
 async def test_a_broken_model_gets_no_credit_for_symptoms():
