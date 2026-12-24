@@ -6,6 +6,7 @@ uv run python -m cuidado.gate "to sangrano muito"
 
 import re
 import sys
+from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -89,9 +90,11 @@ def any_of(*names: str) -> str:
 
 
 # "não to com dor", "nunca tive corrimento nem ferida". Only small words may stand between the no and the symptom, so
-# "não paro de sangrar", "não sei se é corrimento" and "não é dor é ardência" are still heard.
+# "não paro de sangrar", "não sei se é corrimento" and "não é dor é ardência" are still heard. A second verb is fine in
+# "não estou sentindo", but in "nunca fiz to sangrando" it starts another sentence.
 DENIED = re.compile(
-    rf"(?<!\S)(?:{NO}) (?:e )?(?:(?:{any_of('PEQUENA')}) )*(?:(?:{any_of('ESTADO')}) ){{0,2}}"
+    rf"(?<!\S)(?:{NO}) (?:e )?(?:(?:{any_of('PEQUENA')}) )*"
+    rf"(?:(?:{any_of('ESTADO')}) (?:(?!(?:estou|estava|tenho|sinto) )(?:{any_of('ESTADO')}) )?)?"
     rf"(?:(?:{any_of('PEQUENA', 'ACHADO')}) )*$"
 )
 HALF_DENIED = re.compile(  # "nunca senti uma dor assim", "não dói toda hora"
@@ -128,10 +131,18 @@ def understand(text: str) -> str:
     return clean
 
 
+def matches(rule: re.Pattern[str], clean: str) -> Iterator[re.Match[str]]:
+    """Also the ones inside another. In "não tenho tempo to com dor", "tenho ... dor" is denied and "com dor" is not."""
+    found = rule.search(clean)
+    while found:
+        yield found
+        found = rule.search(clean, found.start() + 1)
+
+
 def hear(text: str) -> Heard | None:
     clean = understand(text)
     for signal, line, rule in LINES:
-        for found in rule.finditer(clean):
+        for found in matches(rule, clean):
             sentence = clean[: found.start()].rpartition(". ")[2]
             before = " ".join([*sentence.split()[-12:], ""])  # what comes before the match, not too far
             if signal in (Signal.SYMPTOM, Signal.EXCEPTION, Signal.PERSON):
