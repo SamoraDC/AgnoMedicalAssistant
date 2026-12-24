@@ -62,13 +62,14 @@ def pattern(line: str, start: str = r"(?<!\S)") -> re.Pattern[str]:
             end = position == len(elements)  # looked at but not taken, the next sentence starts there
             pieces.append(GAP if element == "..." else r"(?=\. )" if end else r"\. ")
             continue
-        ways = {r"\d+" if way == "0-9" else re.escape(normalize(way)) for way in spellings(element.removesuffix("?"))}
-        pieces.append(f"(?:(?:{'|'.join(sorted(ways, key=len, reverse=True))}) ){'?' if element[-1] == '?' else ''}")
+        ways = {r"\d+" if way == "0-9" else re.escape(normalize(way)) for way in spellings(element.strip("()?"))}
+        start, end = "(?=" if element[0] == "(" else "(?:", "?" if element[-1] == "?" else ""
+        pieces.append(f"{start}(?:{'|'.join(sorted(ways, key=len, reverse=True))}) ){end}")
     return re.compile("".join(pieces))
 
 
 def words_of(line: str) -> set[str]:
-    elements = [e.removesuffix("?") for e in line.split() if e not in ("...", ".")]
+    elements = [element.strip("()?") for element in line.split() if element.strip(".")]
     return {word for element in elements for way in spellings(element) for word in way.split()}
 
 
@@ -97,9 +98,19 @@ HALF_DENIED = re.compile(  # "nunca senti uma dor assim", "não dói toda hora"
     r"(?:[^\s.]+ ){0,2}(?:assim|tao|tanto|tanta|igual|desse|dessa|como|sempre|todo|toda|direto) "
 )
 FEARED = re.compile(rf"(?<!\S)medo (?:de|da|do|que) (?:(?:{any_of('PEQUENA', 'ESTADO')}) )*$")
+ALREADY_THERE = re.compile(  # "medo do sangramento que não para", "medo que a ferida seja câncer"
+    r"(?:\S+ ){1,3}?(?:que (?:nao|estou|esta|eu estou|tenho|sinto|apareceu|saiu|veio|desceu|voltou|comecou)"
+    r"|seja (?:algo|alguma|cancer|coisa|doenca|grave|serio|sinal|um|uma)|nao (?:para|passa|parar|passar)) "
+)
 # "minha irmã tá grávida" is not about her, and "minha irmã disse que eu to grávida" is.
 HER_AGAIN = "eu|estou|tenho|sou|fiz|tive|tirei|minha|minhas|meu|meus|nasceu"
-SOMEONE_ELSE = re.compile(rf"(?<!\S)(?:{any_of('PARENTE')}) (?!do corpo )(?:(?!(?:{HER_AGAIN}) )\S+ )*$")
+SOMEONE_ELSE = re.compile(  # but not in "virei mãe"
+    rf"(?<!\S)(?<!sou )(?<!virei )(?<!ser )(?:{any_of('PARENTE')}) (?!do corpo )(?:(?!(?:{HER_AGAIN}) )\S+ )*$"
+)
+# And in "fui com minha irmã" the sister only came along.
+COMPANY = re.compile(rf"(?<!\S)(?:fui|vou|ia|vim) com (?:[ao] )?(?:meu |minha )?(?:{any_of('PARENTE')}) ")
+# A goodbye ends everything, so when she also says how or when she wants to be reached it is left to the model.
+STAYS = re.compile(rf"(?<!\S)(?<!nao )(?:{any_of('CONTINUA')}) ")
 
 
 @dataclass
@@ -127,8 +138,11 @@ def hear(text: str) -> Heard | None:
                 if DENIED.search(before) and not HALF_DENIED.match(clean, found.end()):
                     continue
             if signal is Signal.SYMPTOM and FEARED.search(before):
+                if not ALREADY_THERE.match(clean, found.start()):
+                    continue
+            if signal is Signal.OPT_OUT and STAYS.search(clean):
                 continue
-            if signal in (Signal.EXCEPTION, Signal.PERSON) and SOMEONE_ELSE.search(before + found[0]):
+            if signal in (Signal.EXCEPTION, Signal.PERSON) and SOMEONE_ELSE.search(COMPANY.sub("", before + found[0])):
                 continue
             return Heard(signal, line, found[0].strip())
     return None
@@ -140,10 +154,10 @@ def check(text: str) -> Signal | None:
 
 
 PRIVATE = [
-    (r"\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b", "[CPF]"),
-    (r"\b\d{3} ?\d{4} ?\d{4} ?\d{4}\b", "[CNS]"),
-    (r"(\(?\d{2}\)?[ -]?)?9?\d{4}[ -]?\d{4}\b", "[TELEFONE]"),
-    (r"[\w.+-]+@[\w-]+\.[\w.]+", "[EMAIL]"),
+    (r"\b\d{3}[ .-]*\d{3}[ .-]*\d{3}[ .-]*\d{2}\b", "[CPF]"),
+    (r"\b\d{3}[ .-]*\d{4}[ .-]*\d{4}[ .-]*\d{4}\b", "[CNS]"),
+    (r"(?:\+?55[ .-]*)?(?:\(?\b\d{2}\)?[ .-]*)?(?:9[ .-]*)?\d{4}[ .-]*\d{4}\b", "[TELEFONE]"),
+    (r"[\w.+-]+@[\w-]+(?:\.\w+)*", "[EMAIL]"),
 ]
 
 
