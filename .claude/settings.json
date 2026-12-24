@@ -34,7 +34,11 @@
       "Bash(rm -rf /)"
     ]
   },
-  "includeCoAuthoredBy": true,
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
   "disabledMcpjsonServers": ["claude-flow@alpha", "ruv-swarm", "flow-nexus"],
   "statusLine": {
     "type": "command",
