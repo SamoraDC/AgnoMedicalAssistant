@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from cuidado.gate import HARMLESS, LINES, READER, Signal, check, explain, spellings
+from cuidado.gate import HARMLESS, LINES, READER, Signal, check, explain, spellings, words_of
 from cuidado.language import forms, normalize, one_slip, sound
 
 FORMS = {
@@ -49,6 +49,14 @@ HEARD = {
     "apanho o dia todo": Signal.VIOLENCE,
     "não me manda mais mensagem, ele me bate": Signal.VIOLENCE,
     "não quero mais viver assim": Signal.DISTRESS,
+    "as vezes sangra um pouquinho": Signal.SYMPTOM,  # it comes and goes, and that is what the exam looks for
+    "de vez em qdo arde": Signal.SYMPTOM,
+    "tem dia que dói mto": Signal.SYMPTOM,
+    "encosta e já sangra": Signal.SYMPTOM,
+    "ta tudo ressecado la embaixo": Signal.SYMPTOM,
+    "não aguento mas viver": Signal.DISTRESS,  # "mais", the way many people type it
+    "não sinto dor mas sangro": Signal.SYMPTOM,  # and here it is a "mas"
+    "to esperano neném": Signal.EXCEPTION,
     "não to aguentando mais": Signal.DISTRESS,
     # next to an expression that is said every day
     "ele me bateu na perna": Signal.VIOLENCE,
@@ -56,6 +64,23 @@ HEARD = {
     "ele me deu um tapa na cozinha": Signal.VIOLENCE,
     "deu sangue na calcinha": Signal.SYMPTOM,
     "o exame acusou hpv": Signal.EXCEPTION,
+    "me bate uma vontade de sumir": Signal.DISTRESS,
+    "ele tacou um negócio na minha cabeça": Signal.VIOLENCE,
+    "ele disse que vai quebrar o braço se eu sair": Signal.VIOLENCE,
+    "depois que tive o neném estou com febre": Signal.SYMPTOM,  # hers, not the baby's
+    "minha barriga fica bem dolorida": Signal.SYMPTOM,
+    "ta saindo pus o dia todo": Signal.SYMPTOM,
+    "saiu uma bolsa de sangue": Signal.SYMPTOM,
+    "tenho um caroço de feijão na virilha": Signal.SYMPTOM,  # the size of it
+    "não passa essa dor não": Signal.SYMPTOM,
+    "comecei o pré natal do meu primeiro": Signal.EXCEPTION,
+    # a fear of what is already there, a denial of a denial, and a "não" that closes what came before it
+    "to com medo do sangramento que não para": Signal.SYMPTOM,
+    "to com medo que esse sangramento seja câncer": Signal.SYMPTOM,
+    "não passo um dia sem corrimento": Signal.SYMPTOM,
+    "não passo um dia sem chorar": Signal.DISTRESS,
+    "não posso ir não to sangrando": Signal.SYMPTOM,
+    "depois que virei mãe descobri um mioma": Signal.EXCEPTION,
     # "num" is a no before a verb only, and "que nem" is not one
     "to num sangramento que num para": Signal.SYMPTOM,
     "ta que nem ferida aberta": Signal.SYMPTOM,
@@ -80,8 +105,18 @@ NOT_HEARD = [
     # a goodbye heard by mistake would end her reminders
     "chega uma mensagem avisando a hora?",
     "não precisa me ligar, pode mandar mensagem",
+    "não me liga mais não, manda por aqui",
+    "não tenho interesse em ir de manhã, só à tarde",
+    "não me incomoda esperar",
+    "não precisa me avisar, já marquei",
+    "vou sim, pra",
     "minha patroa não autorizou",
     "acabou a força aqui em casa",
+    "meu marido não deixa de me levar",
+    "to apanhando nesse celular",
+    "o meu menino ta com dor de ouvido",
+    "a torneira ta pingando",
+    "tenho medo da dor que dá",
     "o exame é dolorido?",
     "esse exame detecta hiv?",
 ]
@@ -124,7 +159,7 @@ def test_does_not_hear_what_was_not_said(text):
 
 def test_every_line_of_the_lexicon_can_match():
     lines = [*HARMLESS, *(line for _, line, _ in LINES)]
-    used = {way for line in lines for e in line.split() if e.strip(".") for way in spellings(e.removesuffix("?"))}
+    used = {way for line in lines for way in words_of(line)}
     assert not [way for way in used if way in READER.typed]  # the reader never lets an abbreviation through
     assert len(lines) == len(set(lines))
     assert not [line for line in HARMLESS if "..." in line]  # it could swallow something serious
@@ -134,13 +169,13 @@ def test_every_line_of_the_lexicon_can_match():
 
 def test_says_which_line_it_heard():
     said = explain("to sangrano muito")
-    assert "li assim: estou sangrando muito" in said and "symptom, em 'sangrando', pela linha '=sangro/" in said
+    assert "li assim: estou sangrando muito" in said and "symptom, em 'sangrando', pela linha '=sangra/" in said
     assert "ouvi:     nada" in explain("bom dia")
 
 
 @pytest.mark.parametrize("piece", ["nao um ", "nao e ", "minha mae ", "medo de ", "dor ", "me ", "ele nao ", "k ", "a"])
 def test_the_longest_message_takes_no_time(piece):
-    text = (piece * 500)[:496] + " dor"
+    text = (piece * 4000)[:3996] + " dor"
     start = time.perf_counter()
     check(text)
     assert time.perf_counter() - start < 0.5
