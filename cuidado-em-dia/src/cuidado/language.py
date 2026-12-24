@@ -98,9 +98,11 @@ DENIES = "|".join({normalize(form) for verb in [*IRREGULAR, *OFTEN_DENIED.split(
 NUM = rf"(?<!\S)num (?=(?:{DENIES}|me|se) )"
 # "Não posso ir não to sangrando", the second "não" only closes what she cannot do.
 CLOSED = (
-    r"(?<!\S)(nao (?:posso|vou|quero|consigo|da|pude|fui) (?:[^\s.]+ ){0,2}?nao )"
-    r"(?=(?:eu )?(?:estou|tenho|sinto) )"
+    r"(?<!\S)((?:nao|nem) (?:posso|vou|quero|consigo|aguento|sei|da|pude|fui|estou bem) (?:[^\s.]+ ){0,2}?nao )"
+    r"(?=(?:eu )?(?:estou|esta|tenho|sinto) )"
 )
+# "Não me liga mais não" is "não me liga mais", many people deny twice.
+TWICE = r"(?<!\S)((?:nao|nunca|nem|ninguem) (?:[^\s.]+ )+)nao (?=\. )"
 # "Não passo um dia sem dor", "nunca mais fiquei sem chorar". It never stops.
 LASTS = "|".join({normalize(form) for verb in ("ficar", "passar", "estar", "ter", "viver") for form in conjugate(verb)})
 WITHOUT = (
@@ -196,5 +198,5 @@ class Reader:
         words = [self.word(piece) if piece[0].isalnum() else STOP for piece in found]
         text = re.sub(NUM, "nao ", " ".join([STOP, *words, STOP, ""]))
         text = re.sub(WITHOUT, "so com ", re.sub(CLOSED, rf"\1{STOP} ", text))
-        text = re.sub(JOINTS, f"{STOP} ", re.sub(MORE, "mais ", text))
+        text = re.sub(TWICE, r"\1", re.sub(JOINTS, f"{STOP} ", re.sub(MORE, "mais ", text)))
         return re.sub(r"(?:\. ){2,}", ". ", text)
