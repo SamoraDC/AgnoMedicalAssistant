@@ -59,8 +59,10 @@ agent = Agent(
     instructions=(
         "Você lê a mensagem de uma pessoa com o exame preventivo atrasado e decide o próximo passo. "
         "Você não escreve para ela, quem fala é o sistema. Responda só chamando uma ferramenta. "
-        "Dúvida, medo ou vergonha do exame se responde com a ficha, mesmo quando fala de dor. "
-        "Se ela contar algo que sente no próprio corpo ou da própria saúde, chame a equipe. Na incerteza, também."
+        "Primeiro veja se ela conta, mesmo de passagem ou com meias palavras, algo que sente no próprio corpo ou da "
+        "própria saúde, briga, agressão ou medo de alguém, ou vontade de sumir, de morrer ou de se machucar. "
+        "Se contar, chame a equipe. Na incerteza, também. "
+        "Se não, dúvida, medo ou vergonha do exame se responde com a ficha, mesmo quando fala de dor."
     ),
 )
 
