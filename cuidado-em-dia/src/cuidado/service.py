@@ -19,6 +19,7 @@ from .session import Agenda, Conversation, Stage, Ticket
 log = logging.getLogger("cuidado")
 
 UNIT, OPEN = "Unidade de Saúde Jardim das Flores", "de segunda a sexta, das 8h às 17h"
+LONGEST = 500  # characters for the model. Longer than this is somebody telling a story, and a person should read it
 RAW = yaml.safe_load((Path(__file__).parents[2] / "texts.yaml").read_text(encoding="utf-8"))
 TEXTS: dict[str, str] = {key: text.replace("{unit}", UNIT).replace("{open}", OPEN) for key, text in RAW.items()}
 
@@ -91,7 +92,7 @@ class Services:
 def hand_off(conv: Conversation, reason: str, text: str) -> None:
     conv.stage, conv.outcome = Stage.WITH_STAFF, f"staff:{reason}"
     if conv.ticket is None:
-        conv.ticket = Ticket(conv.patient.id, [], text, conv.identified)
+        conv.ticket = Ticket(conv.patient.id, [], [text], conv.identified)
     conv.ticket.reasons.append(reason)
 
 
@@ -120,7 +121,7 @@ async def _handle(conv: Conversation, text: str, sv: Services) -> str | None:
     # 0. silence after the end, or while a person from the unit is talking. New danger breaks it.
     told = conv.ticket.reasons if conv.ticket else []
     if conv.ticket:
-        conv.ticket.last_message = text
+        conv.ticket.messages.append(text)
     if conv.stage is Stage.WITH_STAFF and (signal not in DANGER or signal in told):
         return None
     if conv.stage is Stage.CLOSED and signal in (None, Signal.OPT_OUT):
@@ -152,6 +153,9 @@ async def _handle(conv: Conversation, text: str, sv: Services) -> str | None:
         return TEXTS["offer"].format(when=slot)
 
     # 4. everything else goes to the model, with a budget
+    if len(text) > LONGEST:
+        hand_off(conv, "long_message", text)
+        return TEXTS["staff"]
     last = next((said for who, said in reversed(conv.transcript) if who == "assistant"), "")
     deps = Deps(cards=sv.cards, slots=sv.agenda.free(), last_sent=last)
     past = [message for turn in conv.turns[-4:] for message in turn]
