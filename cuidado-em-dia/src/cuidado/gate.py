@@ -99,7 +99,7 @@ HALF_DENIED = re.compile(  # "nunca senti uma dor assim", "não dói toda hora"
 FEARED = re.compile(rf"(?<!\S)medo (?:de|da|do|que) (?:(?:{any_of('PEQUENA', 'ESTADO')}) )*$")
 # "minha irmã tá grávida" is not about her, and "minha irmã disse que eu to grávida" is.
 HER_AGAIN = "eu|estou|tenho|sou|fiz|tive|tirei|minha|minhas|meu|meus|nasceu"
-SOMEONE_ELSE = re.compile(rf"(?<!\S)(?:{any_of('PARENTE')}) (?:(?!(?:{HER_AGAIN}) )\S+ )*$")
+SOMEONE_ELSE = re.compile(rf"(?<!\S)(?:{any_of('PARENTE')}) (?!do corpo )(?:(?!(?:{HER_AGAIN}) )\S+ )*$")
 
 
 @dataclass
@@ -154,8 +154,11 @@ def mask(text: str) -> str:
     return text
 
 
+def explain(message: str) -> str:
+    heard = hear(message)
+    found = f"{heard.signal}, em '{heard.words}', pela linha '{heard.line}'" if heard else "nada"
+    return f"mensagem: {message}\nli assim: {understand(message).strip(' .')}\nouvi:     {found}\n"
+
+
 if __name__ == "__main__":
-    for message in sys.argv[1:]:
-        heard = hear(message)
-        found = f"{heard.signal}, em '{heard.words}', pela linha '{heard.line}'" if heard else "nada"
-        print(f"mensagem: {message}\nli assim: {understand(message).strip(' .')}\nouvi:     {found}\n")
+    print("\n".join(explain(message) for message in sys.argv[1:]))
