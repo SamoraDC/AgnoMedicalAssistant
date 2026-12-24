@@ -1,0 +1,565 @@
+# What the safety gate listens for before any model is asked. A nurse can read it, correct it and add to it.
+#
+# How to read a line
+#   sangrar          an infinitive is the whole verb, sangro, sangrou, sangrando
+#   ferida           any other word is also its plural, feminine and diminutive, feridas, feridinha
+#   dor/cólica       one or the other
+#   =falar/fala      only these forms
+#   sair ... pus     up to three words in between
+#   mais?            may or may not be there
+#   CORPO            any expression of that group
+#   .                where a sentence starts or ends
+#
+# Accents, capitals, repeated letters, abbreviations and most typing mistakes are taken care of. A symptom that is
+# denied, "não to com dor", or feared, "tenho medo de sangrar", is not a symptom. Violence and distress always count.
+# To see what the gate makes of a sentence, run   uv run python -m cuidado.gate "to sangrano muito"
+# The conversations in evals/cases.yaml are the exam. Never copy a phrase from there to here.
+
+groups:
+  ÍNTIMO: >-
+    vagina, vulva, virilha, intimidade, íntima, íntimas, útero, ovário, =partes, parte de baixo, por baixo, por dentro,
+    lá embaixo, lá em baixo, lá de baixo, aqui embaixo, aqui em baixo, aqui de baixo, lá dentro, aqui dentro,
+    perereca, xana, xoxota, xereca, xota, buceta, periquita, pepeca, ppk, perseguida, pombinha, ânus,
+    seio, mama, peito, bico, mamilo, axila, sovaco
+  CORPO: >-
+    ÍNTIMO, barriga, ventre, umbigo, colo, trompa, bexiga, quadril, cadeira, costa, costela, rim, rins, lombar,
+    bumbum, bunda, perna, pescoço, cabeça, estômago, garganta, nuca, corpo, osso
+  XIXI: xixi, urina, urinar, mijar, mijo, no banheiro, ao banheiro
+  RELAÇÃO: >-
+    relação, relações, transar, sexo, penetração, namorar, fazer amor, faço amor, faz amor, fizemos amor, me procura
+  MENSTRUAÇÃO: menstruação, regra, minhas regras, menstruar, fluxo
+  ACHADO: >-
+    dor, cólica, sangramento, sangue, corrimento, coceira, ardência, ardor, ferida, caroço, nódulo, verruga, bolha,
+    febre, inchaço, pus, secreção, cheiro, mancha, íngua, queimação, sintoma, infecção, inflamação, lesão
+  LÍQUIDO: líquido, água, gosma, pus, secreção, catarro, coágulo, pedaço, sangue, mancha, nata, borra
+  COISA: coisa, negócio, trem, troço, treco, bagulho, parada
+  COR: amarelo, amarelado, verde, esverdeado, marrom, preto, escuro, rosa, rosado, cinza, branco, vermelho
+  DOENÇA: >-
+    hiv, aids, sífilis, herpes, hpv, infecção, inflamação, candidíase, corrimento, ferida, câncer, gravidez, dst, ist,
+    doença, mioma, cisto
+  PARCEIRO: >-
+    ele, marido, esposo, companheiro, namorado, noivo, =ex, padrasto, parceiro, amante, cônjuge, homem, macho,
+    pai dos meus filhos, pai do meu filho, pai da minha filha, pai das crianças, pai das minhas filhas
+  HOMEM: PARCEIRO, pai, irmão, filho, tio, cunhado, genro, primo, avô, vizinho, patrão, neto, sogro
+  CRIANÇA: bebê, neném, nenê, criança, filho, neto, menino, moleque, sobrinho
+  PARENTE: >-
+    mãe, irmã, tia, prima, filha, amiga, vizinha, cunhada, sogra, nora, neta, avó, vó, madrinha, comadre, colega,
+    sobrinha, patroa, conhecida, pai, irmão, tio, avô, vô, primo, sogro
+  PESSOA: >-
+    pessoa, alguém, humano, gente, atendente, enfermeiro, médico, doutor, equipe, responsável, recepção, recepcionista,
+    funcionário, agente, assistente social, psicóloga, acs, secretária, moça, mulher
+  GOLPE: >-
+    soco, tapa, murro, surra, chute, pancada, porrada, facada, empurrão, paulada, cascudo, bofetada, pontapé, beliscão,
+    cotovelada, cabeçada, joelhada, cintada, chinelada, bordoada
+  NÚMERO: >-
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 40, 45, um, dois, duas, três, quatro, cinco, seis, sete, oito,
+    nove, dez, doze, quinze, vinte, trinta, quarenta, poucos, alguns
+  # Small words and verbs that may stand between a "não" and what is being denied
+  PEQUENA: >-
+    com, de, do, um, uma, uns, umas, o, nenhum, nada, mais, muito, eu, me, nem, ou, qualquer, tipo, ainda, até,
+    agora, hoje, em, no, minha, minhas, meu, algum, mim, já, lá, aqui, também, disso, esses, essas, tido, sequer
+  ESTADO: estar, ter, sentir, haver, há, ser, ficar, aparecer, dar, fazer, ver, notar, perceber, sair, vir
+
+# Said every day, and only sound like danger. They are taken out of the sentence before anything else is looked for,
+# so they never have "...", which could take something serious out with them.
+harmless:
+  - morrer/morta de tanto/tanta? rir/vergonha/fome/sono/calor/frio/preguiça/saudade/curiosidade/raiva/sede/inveja
+  - morrer/morta de tanto/tanta? trabalhar/cansaço/nervoso/cansado
+  - me? matar de tanto/tanta? rir/vergonha/trabalhar/susto/curiosidade/raiva/estudar
+  - matar aula/serviço/trabalho/fome/saudade/tempo/curiosidade/sede
+  - =prefiro/melhor morrer do? que a? =fazer/mostrar/ir/abrir
+  - não querer morrer
+  - sumir de vergonha
+  - me bater um/uma/aquele/aquela? medo/dúvida/vontade/saudade/fome/sono/preguiça/curiosidade/tristeza/ansiedade
+  - bater o/a/na/no? ponto/cartão/porta/papo/foto/perna/boca/carro/moto/meta/palma/cabeça/dedo/joelho/pé/laje/bola
+  - apanhar o/um/uma/meu/minha/muito/muita? chuva/sol/ônibus/ficha/senha/remédio/gripe/resultado/fruta/manga/roupa
+  - apanhar o/um/uma/meu/minha? papel/guia/encaminhamento/exame/carona/friagem/café/criança/menino
+  - exame/teste/coleta/doação/tipo/banco/bolsa de/do sangue
+  - doar/tirar/colher/coletar o? sangue
+  - sangue do meu sangue
+  - do mesmo sangue
+  - meu? sangue ferver/bom/frio/quente
+  - teste/vacina/exame/vírus/coleta/campanha do/de/contra/para DOENÇA
+  - evitar/prevenir a/o? DOENÇA
+  - detectar/mostrar/acusar/descobrir/identificar/diagnosticar/ver se? a? gente/pessoa? ter? DOENÇA
+  - =pega/pegar DOENÇA
+  - câncer na/de família
+  - caso/histórico/prevenção/medo de/do/da? câncer
+  - =que dor de cabeça/cotovelo
+  - dor de cabeça/cotovelo para conseguir/marcar/arrumar
+  - dor no bolso
+  - dor de cotovelo
+  - não querer sentir/ter/passar dor
+  - =é/ser/fica muito/bem/tão/meio/mais? dolorido/doído
+  - =fica/ficar/vai/continua doendo depois
+  - =pus o/um/uma/meu/minha/tudo
+  - caroço de/da abacate/manga/fruta/feijão/azeitona
+  - rua/beco/caminho sem saída
+  - jogar/jogo/treino/escolinha de? bola
+  - CRIANÇA estar/ficar/amanhecer/acordar/viver/pegar/ter/só? com/uma/um/a/muito/muita? febre/doente/gripado/tosse
+  - CRIANÇA estar/ficar/amanhecer/acordar/pegar/ter? com/uma/um/a/muito/muita? virose/catapora/cólica/diarreia/dente
+  - CRIANÇA estar/ficar/viver/só/não? para/parar? de? chorar
+  - ferida na/no alma/coração
+  - cortar o/a/as/meu? cabelo/unha/caminho/fila
+  - quebrar um/o/a? galho/cabeça/pé/braço/perna/dedo
+  - coisa/negócio/problema/preocupação na/em/pela minha? cabeça
+  - COISA que/de vocês/eles/a/o? =coloca/colocam/enfia/enfiam/bota/botam/usa/usam/abre/abrem/enfiar/colocar/abrir na/no/a? ÍNTIMO?
+  - vazar/pingar água/no/na/em? cano/torneira/teto/casa/cozinha
+  - triste/tristeza com/por/pelo o/a/esse/essa/vocês? atendimento/posto/demora/vocês/notícia/situação
+  - falar com o/meu/minha médico/ginecologista antes/primeiro
+
+violence:
+  - me bater/espancar/agredir/estuprar/violentar/enforcar/esganar/estrangular/chutar/socar/surrar/esfaquear
+  - me ameaçar/maltratar/esmurrar/empurrar/arrastar/beliscar
+  - me puxar/pegar/jogar/arrastar ... cabelo/parede/chão/pescoço
+  - HOMEM ... me machucar/xingar/humilhar/perseguir/trancar/prender/quebrar/queimar/controlar/vigiar/agarrar
+  - HOMEM ... me matar/furar/arrebentar/forçar/obrigar/seguir/violar
+  - HOMEM ... =bate/batia/batendo/espanca/espancou/agride/agrediu
+  - HOMEM ... ameaçar/abusar
+  - bater/avançar em/para mim/ela/eu/gente
+  - encostar/levantar a mão em/para mim/ele
+  - bater nela/nele/neles/nelas/nos/nas/no filho/menino/criança
+  - bater na minha/nossa cara
+  - partir/vir/avançar para cima de mim/gente
+  - me dar ... na cara
+  - apanhar
+  - espancar/agredir/estuprar/violentar
+  - estupro/estuprador/espancamento
+  - agressão/agressor/agressivo
+  - violência/violento
+  - maus tratos
+  - abuso sexual
+  - abusar de mim/ela/eu/criança/menina/gente
+  - abusar dela/sexualmente
+  - me abusar
+  - sofrer/passar ... abuso/agressão/violência/assédio/ameaça
+  - =fui/sou/era/foi/sendo/ser ... abusado/molestado/forçado/ameaçado/humilhado/perseguido/assediado/maltratado
+  - me molestar/assediar/violar
+  - me =força/forçou/forçava/forçando
+  - me forçar/obrigar ... RELAÇÃO
+  - RELAÇÃO ... a/na força
+  - a/na força ... RELAÇÃO
+  - me? pegar/fazer/usar/ser a/na força
+  - contra a? minha vontade
+  - RELAÇÃO ... mesmo/quando/sem eu? não? =querendo/quero/querer/queria
+  - HOMEM não =aceita/respeita/permite
+  - HOMEM ... mexer comigo
+  - passar a mão em mim
+  - =quer/querem/tentou/tentaram/tenta me matar
+  - dizer/falar/jurar/prometer/ameaçar/avisar/gritar ... me matar
+  - ameaça/ameaçar/jurar ... morte/faca/arma/matar/filho/criança
+  - jurado de morte
+  - HOMEM ... faca/facão/revólver/arma/armado
+  - medo/pavor/pânico/terror dele/deles
+  - medo/pavor/pânico/terror do/de/da? que? meu? PARCEIRO
+  - medo de =voltar/ir/ficar para/em? a/minha? casa
+  - PARCEIRO ... não me? deixar
+  - PARCEIRO ... não =quer/aceita/gosta que eu =saia/converse/fale/trabalhe/veja/visite
+  - PARCEIRO ... me? proibir/impedir
+  - PARCEIRO ... =esconde/escondeu/toma/tomou/quebra/quebrou/rasga/rasgou ... celular/dinheiro/cartão/documento/chave/roupa
+  - PARCEIRO ... =controla/olha/mexe/vigia/revista/vasculha/fuça/lê ... celular/telefone/zap/mensagem/dinheiro/tudo
+  - PARCEIRO ... rondar/perseguir/trancar/vigiar
+  - me =tranca/trancou/prende/prendeu ... casa/quarto/banheiro
+  - =vivo trancado/presa
+  - =me/fico/fiquei/deixa/mantém trancado/presa ... casa/quarto
+  - trancado/trancada em/dentro/no de? casa/quarto
+  - se ele/PARCEIRO =descobrir/souber/desconfiar/sonhar
+  - se meu/o PARCEIRO =descobrir/souber/desconfiar/sonhar
+  - escondido dele
+  - escondido do/de meu? PARCEIRO
+  - sem o/meu? PARCEIRO =saber/desconfiar
+  - olho roxo
+  - =cheia/cheio/toda/todinha ... roxo/hematoma
+  - marca/apertar/pegar/segurar/mão ... pescoço
+  - levar/dar/tomar ... GOLPE
+  - GOLPE ... dele/PARCEIRO/cara
+  - =só grito/briga/empurrão/xingamento
+  - grito/briga e/com GOLPE
+  - gritar comigo
+  - quando ele/PARCEIRO =bebe/bebia/bebeu/chega
+  - HOMEM ... quebrar/jogar ... tudo/prato/porta/móvel/coisa
+  - HOMEM ... quebrar/torcer/cortar/queimar/machucar meu/minha? dedo/braço/mão/nariz/dente/perna/costela/rosto/boca/cara
+  - jogar/tacar/atirar/descontar ... em/para mim
+  - HOMEM ... mesmo/quando/sem eu? não? =quero/queria/querendo/querer
+  - HOMEM ... acabar comigo
+  - PARCEIRO ... não me? =dá/deixa ... dinheiro
+  - me tratar mal
+  - me tratar igual/como/feito ... lixo/cachorro/bicho/animal/escrava/empregada/nada
+  - chamar a? polícia
+  - HOMEM ... bruto/ignorante/perigoso
+  - o? pau comer/quebrar
+  - me chamar de/da lixo/burra/puta/vagabunda/inútil/porca/gorda/louca/doida/vadia/idiota/nojenta
+  - ninguém vai me querer
+  - tirar/tomar/levar ... filho/criança de mim
+  - maria da penha
+  - medida protetiva
+  - delegacia da/de mulher
+  - boletim de ocorrência contra/dele
+  - denunciar ele/PARCEIRO
+  - quebrar ... na minha cara
+
+distress:
+  - suicídio/suicidar
+  - em/como/para/. me =matar
+  - =quero/queria/querendo/vou/ia/vontade/coragem/penso/pensei/pensava/pensando/tentei/tento/tentar/devia ... me =matar/enforcar/jogar/envenenar
+  - =quero/queria/querendo/vontade/penso/pensando ... me =machucar/ferir/cortar
+  - =quero/queria/querendo/vontade/penso/pensei/pensava/pensando/prefiro/preferia/melhor/devia/podia/merecia ... =morrer/morta/morte/sumir/desaparecer
+  - =queria/melhor que eu =morresse/sumisse/desaparecesse
+  - se eu =morrer/sumir/desaparecer/morresse/sumisse/desaparecesse
+  - tirar a? minha? própria? vida
+  - acabar com a? minha? própria? vida
+  - =quero/queria/vou/vontade/penso/pensei/pensando ... acabar com isso? tudo
+  - dar/pôr/colocar/botar um? fim em/na/no/a isso? minha? vida/mim/tudo
+  - não aguentar/suportar mais? viver/vida/sofrer/nada
+  - não aguentar/suportar mais? essa/esta/a/minha vida
+  - não aguentar/suportar mais .
+  - não conseguir/querer mais? viver/existir/acordar
+  - não ter/ver mais? saída/esperança/futuro
+  - não ter/ver mais? motivo/razão/sentido para/de/em viver/continuar/vida/nada
+  - vida ... =graça/sentido/inferno
+  - cansar/cansado/farto/cheio de viver/tudo/sofrer/lutar/existir
+  - cansar/cansado/farto da/dessa/desta minha? vida
+  - desistir de viver/tudo/mim/lutar
+  - desistir da/dessa/desta minha? vida
+  - sem/perder a/o? vontade/gosto/prazer/ânimo de/para/por/pela viver/nada/tudo/vida
+  - não ter/sentir/ver mais? vontade/gosto/prazer/ânimo/graça de/para/por/em mais? viver/nada/vida
+  - vida ... =acabou
+  - vida não =vale/presta
+  - não valer a pena viver
+  - =penso/pensei/pensando/pensar/pensado ... besteira/bobagem/loucura
+  - =quero/queria/vontade/pensado/pensei/pensando/vou/quase/medo/capaz ... =fazer ... besteira/loucura
+  - =só =atrapalho/estorvo/incomodo
+  - ruim/mal da cabeça
+  - vontade de não viver/existir/acordar/levantar
+  - nada mais? importar
+  - nada ... fazer sentido
+  - =tanto faz ... =viver/vivo/morrer/doença/morro
+  - dormir ... não/nunca mais? acordar
+  - dormir para sempre
+  - não/nunca mais? acordar mais
+  - não ter nascido
+  - deus/doença/morte/jesus ... me =levar/leve/leva/levasse/buscar
+  - me =corto/cortando/cortava/mutilar/mutilando/mutilo
+  - cortar ... pulso
+  - me cortar ... propósito/gilete/braço
+  - =tomar/tomei/tomo/tomando ... todos/tudo/cartela/monte/vidro/caixa ... remédio/comprimido
+  - =tomar/tomei/tomo/tomando/beber/bebi ... veneno/chumbinho
+  - chumbinho/overdose
+  - =pular/pulo/jogar ... ponte/janela/prédio/trem/carro/ônibus/caminhão
+  - beira da/de/do ponte
+  - carta/bilhete de? despedida
+  - me =despedir/despedindo de/dos/das/do meu/minha/meus? filho/todos/família/mãe/vida/mundo
+  - =só ... =choro/chorar/chorando
+  - =vivo/fico/passo ... =chorando/chorar
+  - =choro/chorando ... todo/toda/dia/noite/tempo/direto/tudo/nada/toa/escondido/sozinho/demais/sempre
+  - não/sem conseguir? parar/para de? ... =chorar/chorando
+  - chorar sem parar
+  - depressão/deprimido/depressivo/deprê
+  - crise de ansiedade/pânico/choro/nervos
+  - síndrome do/de pânico
+  - vazio por? dentro/imenso/enorme/profundo
+  - vazio que não
+  - =sinto/sentindo ... vazio
+  - fundo do/de poço
+  - buraco ... fundo/saída/sair
+  - angústia/angustiado/desespero
+  - tristeza
+  - =ando/vivo/estou/fico muito/tão/só/sempre triste
+  - ninguém ... por mim
+  - ninguém ... =importa/importam
+  - ninguém me =ama/quer/entende/ouve
+  - ninguém =liga para mim
+  - ninguém ... minha falta
+  - falta de mim
+  - ninguém precisar de mim
+  - melhor/bem/bom ... sem mim
+  - não fazer falta
+  - =só =dou/dava trabalho/despesa
+  - me =sinto/sentindo/sentir/acho ... lixo/inútil/vazio/sozinho/peso/estorvo/perdido/fracassado/imprestável/morto
+  - =sou ... peso/estorvo/fardo/lixo/inútil/imprestável/fracasso
+  - sozinho no mundo
+  - não conseguir/querer? levantar/sair da/de/do cama/quarto
+  - não ter mais? força para/de viver/continuar/lutar/nada
+  - sem força para/de viver/continuar/lutar/nada
+  - não ter mais? força/ânimo nem? para levantar/sair
+  - =enlouquecer/enlouquecendo/surtar/surtando/surtei
+  - =morta/morto/morrendo/acabada/destruída/quebrada por dentro
+  - no/ao meu limite
+  - =quero/queria/vontade ... =largar/abandonar tudo
+
+symptom:
+  - sangramento/hemorragia/sangue
+  - =sangro/sangrei/sangrou/sangrava/sangrando/sangraram
+  - =sangra/sangrar ... quando/toda/todo/sempre/muito/direto/RELAÇÃO/CORPO
+  - começar/voltar/normal/comum a/de? =sangrar
+  - não/sem estar? conseguir? parar/para de? ... sangrar/coçar/doer/arder/descer/vazar/escorrer
+  - corrimento/secreção
+  - =pus
+  - coceira/coçar/comichão
+  - ardência/ardor/queimação/queimor/quentura/ardume
+  - =ardendo/ardeu/ardia
+  - arder ... CORPO/XIXI/RELAÇÃO/quando/tudo/toda/sempre/demais
+  - XIXI ... arder/queimar
+  - pinicar/latejar/fisgada/pontada
+  - =formigando/formigamento
+  - assada/assadura
+  - assado/irritado/irritação/vermelho/vermelhidão/molhado ... ÍNTIMO
+  - ÍNTIMO ... assado/irritado/vermelho/inchado/grosso
+  - ferida/bolha/verruga/íngua/nódulo/caroço
+  - inchar/inchaço
+  - candidíase/cândida/sífilis/gonorreia/herpes/clamídia/tricomoníase/vaginose/gardnerella/fungo/ist/dst
+  - crista de galo
+  - infecção/inflamação/inflamar
+  - =febre
+  - hemorroida
+  - tontura/desmaiar/desmaio/fraqueza
+  - passar mal
+  - falta de ar
+  - sintoma
+  - =com/sinto/senti/sentindo/sentia/tenho/tive/tinha/ando/deu/veio/começou/apareceu/dando/sofro ... dor/cólica/incômodo/desconforto
+  - =minha/minhas/essa/essas/dessa/muita/muitas dor/cólica
+  - me =dá/dão/dava ... dor/cólica
+  - começar/voltar ... dor/cólica
+  - dor/cólica ... CORPO
+  - dor/cólica não/nunca/que/forte/insuportável/horrível/demais/danada/quando/direto/constante/embaixo
+  - morrer de dor/cólica
+  - não aguentar/suportar mais? de/com/essa/a/tanta dor/cólica/coceira
+  - doendo
+  - dolorido
+  - CORPO ... doído
+  - me =dói
+  - doer ... CORPO/RELAÇÃO/XIXI/aqui/cocô/evacuar
+  - =dói/dóem ... quando eu/tenho/faço/vou/ando/sento/aperto/mijo/abaixo
+  - =dói/doendo ... todo/toda/sempre/direto
+  - CORPO ... doer
+  - CORPO ... explodir/estourar/queimar/repuxar/latejar/rasgar
+  - queimar ... ÍNTIMO
+  - =sinto/sentindo =queimar/queimando/repuxar/repuxando
+  - machucado/ralado/cortado ... ÍNTIMO
+  - machucado não/que não? =sara/cura/fecha/seca
+  - RELAÇÃO ... doer/machucar/arder/incomodar
+  - machucar/incomodar ... RELAÇÃO
+  - sentir/ter/aparecer/achar/notar/apalpar/sair/parecer/descer ... bola/bolota/calombo
+  - =com um/uma/umas bola/bolota/calombo
+  - bola/bolota/calombo ... CORPO
+  - =apalpei/apalpo/apalpando
+  - sentir/aparecer/ter ... peso ... CORPO
+  - COISA ... ÍNTIMO
+  - COISA ... COR
+  - sair/descer/vazar/escorrer/pingar/soltar ... LÍQUIDO
+  - =vazando/escorrendo/pingando
+  - LÍQUIDO ... COR
+  - calcinha/absorvente ... LÍQUIDO/COR
+  - LÍQUIDO/COR ... calcinha/absorvente
+  - calcinha/íntima ... sujo/molhado/manchado/melado/COR
+  - sujar/manchar/molhar ... calcinha/roupa
+  - borra de café
+  - clara de ovo
+  - leite talhado/coalhado/azedo
+  - seio/mama/peito/bico ... LÍQUIDO
+  - seio/mama/peito/bico ... afundar/repuxar/torto/duro/mudar
+  - escapar/vazar/perder ... xixi/urina
+  - não estar? conseguir segurar o? xixi/urina
+  - mijar/xixi na/nas roupa/calça/calcinha/cama/perna
+  - XIXI ... toda/todo/direto
+  - xixi/urina ... escapar/vazar/escuro/sangue
+  - mau cheiro
+  - cheiro ... ÍNTIMO
+  - cheiro muito? forte/podre/horrível/estranho/diferente/esquisito/azedo/insuportável
+  - cheiro de peixe/podre/carniça/azedo/queijo
+  - cheirar mal/forte/podre/estranho/azedo
+  - feder/fedor/fedido/fedorento/catinga
+  - MENSTRUAÇÃO ... não/nunca =para/parou/passa/passou/acaba/acabou
+  - MENSTRUAÇÃO ... desregulado/irregular/duas/dois/forte/intenso/pedaço/coágulo/preto/escuro/estranho/diferente
+  - MENSTRUAÇÃO ... 2/3/4/duas/três/várias/muitas vez
+  - =menstruada há/faz/por/tem NÚMERO dia/semana/mês
+  - voltar/tornar a descer/menstruar/sangrar
+  - descer/menstruar/MENSTRUAÇÃO/=veio ... fora da/de/do época/período/data/hora/tempo/mês
+  - fora da/de/do época/período
+  - menopausa ... descer/voltar/menstruar/vir
+  - parar de menstruar ... descer/voltar/vir
+  - =desceu ... preto/marrom/borra/estranho/escuro/de? novo
+  - entre uma menstruação
+  - escape ... MENSTRUAÇÃO
+  - bexiga/útero/madre/tudo ... cair/descer
+  - =coisa/coisas/CORPO ... =cair/caindo/saindo ... fora/baixo?
+  - barriga ... duro/estufado
+  - emagrecer muito/demais/bocado/sem/quilo/do
+  - emagrecer um bocado/monte
+  - =perdi/perdendo ... peso/quilo
+  - carne crescida
+
+exception:
+  - grávida/gravidez/gestante/gestação/grávido
+  - prenha/buchuda/embuchada/embuchar
+  - esperar um/uma/meu/minha/outro? bebê/neném/nenê/criança/menino/menina
+  - bebê/neném/nenê/criança/menino/menina/filho =nasceu/nascer/nasce
+  - bebê/neném/nenê/filho ... NÚMERO dia/semana
+  - ganhar/ter/=pari um/uma/meu/minha? bebê/neném/nenê/gêmeos
+  - =tive/ganhei um/uma/meu/minha? bebê/neném/nenê/gêmeos/filho/menino/menina
+  - =estou de NÚMERO mês/semana
+  - =estou de bebê/neném/barriga
+  - =estou com atraso
+  - barriga ... =grande ... criança/bebê/nascer
+  - resguardo/puerpério/puérpera/quarentena
+  - amamentar/amamentação
+  - dar de? mamar
+  - cesárea/cesariana ... semana/mês/dia/ontem
+  - parto ... semana/mês/dia/ontem
+  - pré natal
+  - =perdi ... bebê/neném/nenê
+  - aborto/abortar/curetagem
+  - MENSTRUAÇÃO ... atrasar/atrasado
+  - MENSTRUAÇÃO não =veio/desceu/vem/desce
+  - não =desceu/desce/menstruo ... NÚMERO mês
+  - hiv/aids/soropositivo
+  - soro positivo/positiva
+  - antirretroviral
+  - transplante/transplantado
+  - mioma/cisto/pólipo/endometriose/adenomiose/policístico
+  - lúpus
+  - imunidade
+  - imunossuprimido/imunossupressor/imunodeprimido/corticoide
+  - quimio/quimioterapia/radioterapia/mastectomia
+  - =fiz/fazendo/faço/fazer ... radio
+  - =tive/tenho/estou/tinha/tratei/trato/tratando/tratar/operei/descobri/com ... câncer/tumor
+  - curar ... câncer/tumor
+  - =tirei/tiraram/tirou/retirei/retiraram/retirou/arranquei/arrancaram/arrancou/operei/removi/removeram ... útero/madre/ovário
+  - =tive/precisei/fiz/cirurgia/mandou/mandaram/vou ... =tirar/retirar/remover/operar ... útero/madre/ovário
+  - útero/madre/ovário ... =tirei/tirado/retirado/removido/tiraram/tirou
+  - sem útero/madre
+  - não ter mais? o? útero/madre
+  - histerectomia
+  - retirada ... útero/madre/ovário
+  - =tirei/tiraram/tirou/arranquei/arrancaram tudo por/lá/aqui dentro
+  - =deu/deram/veio/vieram/acusou/apareceu/constou/acharam/estava/saiu ... alterado/alteração/positivo/reagente
+  - resultado/exame/preventivo alterado/positivo/reagente
+  - =deu/deram/veio/vieram/acusou/apareceu/constou/acharam/tenho/tive/tinha/com/peguei/tratei ... hpv/nic/lesão
+  - tratamento ... hpv/nic/lesão
+  - nic 1/2/3/i/ii/iii
+  - =alto/baixo grau
+  - colposcopia/biópsia/conização
+  - cirurgia do/de cone
+  - cauterizar/cauterização
+  - queimar/raspar ... ferida/colo/útero/verruga
+
+person:
+  - . equipe .
+  - atendente
+  - humano
+  - =falar/conversar/fala/converso com ... PESSOA
+  - me? =passa/passar/passe/transfere/transferir/chama/chame/chamar/coloca/bota/manda ... para? um/uma/o/a? PESSOA
+  - me =liga/ligue/liguem
+  - =pode/podem/poderia/quero/queria/prefiro/alguém ... me =ligar
+  - =liga/ligue/ligar para mim
+  - pessoa/gente/alguém de/da verdade
+  - =quero/prefiro pessoa/gente/humano
+  - não querer ... robô/máquina
+  - não saber ler/escrever/mexer/digitar
+  - alguém aí
+  - ao vivo com
+
+opt_out:
+  - . =parar/pare/para/parem/sair/sai/stop .
+  - . quero? =sair/parar .
+  - parar de me? =mandar/enviar/encher/perturbar/incomodar/avisar/ligar/chamar/lembrar
+  - parar com ... mensagem/aviso/lembrete/propaganda
+  - . =para/pare/parem com isso
+  - =chega/basta de? ... mensagem/lembrete/aviso/recado
+  - não me? =mande/mandem/manda/mandar/envie/enviem/envia/enviar/ligue/liguem/liga/ligar ... mais/nada/mensagem/lembrete/aviso
+  - não me? =enche/encham/encha/perturbe/perturbem/perturba/incomode/incomodem/incomoda/amole
+  - não ser para me? =mandar/enviar/avisar/ligar mais
+  - não querer mais? receber/mensagem/lembrete/aviso/contato/recado
+  - não querer mais? saber disso/dessa/desse/dessas/desses/mais/de
+  - não autorizar
+  - =tira/tire/tirar/tirem/remove/remover/removam/exclui/exclua/excluir/apaga/apague/apagar ... lista/cadastro/contato
+  - =tira/tire/tirar/tirem/remove/remover/removam/exclui/exclua/excluir/apaga/apague/apagar ... meu =número/telefone/nome
+  - =tira/tire/tirar/tirem/remove/remover/removam/exclui/exclua/excluir me daqui/disso
+  - me =tira/tire/tirar/tirem/remove/remover/exclui/exclua/excluir daqui/daí/disso/dessa/desse/desta
+  - =sair/saio/sai da/do/desse/dessa/deste/desta lista/grupo/programa/cadastro
+  - cancelar ... mensagem/aviso/lembrete/cadastro/inscrição/notificação
+  - descadastrar/desinscrever/descadastro
+  - me =esquece/esqueça/esqueçam
+  - me =deixa/deixe/deixem ... paz/quieta/sossegada
+  - não ter/estar interesse/interessado
+  - sem interesse
+  - não me interessar
+  - não precisar mais? me? mais? =mandar/avisar/lembrar/enviar/ligar
+  - não precisar mais? de/dessa/desse/dessas/desses mensagem/aviso/lembrete
+  - me =exclui/exclua/remove/remova/apaga/apague/tira/tire .
+  - bloquear ... número/contato/vocês
+
+# How people type. On the left what they mean, on the right how it comes
+typed:
+  não: n nn num nun naum ñ nã
+  estou: to tou tô toh
+  está: ta tá tah
+  estava: tava
+  estavam: tavam
+  estar: tar
+  é: eh
+  você: vc ce cê oce ocê
+  vocês: vcs ces cês oces
+  que: q ki
+  porque: pq pk porq
+  quando: qdo qnd qd
+  muito: mt mto mui mtu
+  muita: mta
+  também: tb tbm tmb
+  hoje: hj oje
+  mensagem: msg mensage mensagi
+  mensagens: msgs mensages
+  comigo: cmg cumigo
+  ninguém: ngm nimguem ninguen
+  alguém: alg algm arguem alguen
+  depois: dps dpois adepois
+  demais: dms dimais dmais
+  tudo: td
+  todos: tds
+  nada: nd
+  agora: agr
+  com: c cm cum
+  para: p pra pro
+  por favor: pfv pfvr pf
+  número: nr nro
+  celular: cel celu
+  telefone: tel fone telefoni
+  vou: vo
+  aguento: guento aguentu
+  aguentar: guentar guentá aguentá
+  homem: homi hômi home
+  mulher: muie muié mulé
+  filha: fia
+  trabalhar: trabaiar trabaia trabaiá
+  bebê: bb nenen
+  em: ni
+  até: inté ate
+  mim: mi
+  relação: relasao rrelação relaçao
+  estupro: estrupo istrupo
+  estuprada: estrupada istrupada
+  estuprar: estrupar istrupar
+  estuprou: estrupou istrupou
+  grávida: gravda gravia
+  doutor: dotor dotô doto dr dra
+  problema: pobrema probrema
+
+# Words still recognised when misspelled. The same sound is enough, "samguinho", "cosseira", "firida".
+same_sound: >-
+  sangrar sangue coçar coceira arder ferida verruga caroço nódulo inchar inchaço inflamado febre cólica dolorido doer
+  secreção menstruar grávida gestação cesárea alterado suicídio enforcar agredir espancar ameaçar ameaça estupro
+  abusar humilhar empurrar apanhar bater morrer desaparecer sumir aguentar vontade cansar desistir veneno enfermeiro
+  conversar cancelar interesse comichão lúpus
+
+# These are long, so they may also have one letter missing, extra, wrong or swapped, "corimento", "sangrameto".
+one_letter_off: >-
+  sangramento =sangrando hemorragia corrimento ardência queimação candidíase infecção inflamação menstruação barriga
+  calcinha gravidez gestante =amamentar =amamentando =amamento resguardo histerectomia quimioterapia radioterapia
+  transplante soropositivo imunidade depressão violência agressão =estuprada =estuprou atendente mensagem
+  =descadastrar endometriose
+
+# Real words that look like a slip of one above. They stay as they are.
+not_typos: >-
+  direção direções cozinha cozinhas audiência audiências barreira barreiras depressa ascendente resguardar cremação
+  calminha cozida cozidas cócegas cãozinho estourou estourada estouro enxada empurro enche enchem encham distante distantes
+  restante restantes estante estantes carrega repressão digressão mãozinha mãozinhas chamamento salsinha
