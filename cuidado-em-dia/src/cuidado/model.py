@@ -10,12 +10,17 @@ from pydantic_ai.models.ollama import OllamaModel
 from pydantic_ai.providers.groq import GroqProvider
 from pydantic_ai.providers.ollama import OllamaProvider
 
-FREE_ON_GROQ = ("openai/gpt-oss-20b", "qwen/qwen3.8-27b", "openai/gpt-oss-120b")
+# The open models of OpenAI. The free plan gives each one 10 calls a minute and 100 a day, checked on 2026-12-24.
+FREE_ON_GROQ = ("openai/gpt-oss-20b", "openai/gpt-oss-120b")
+
+
+def on_groq(name: str, max_retries: int = 0) -> Model:
+    """One model on Groq. max_retries=0, so when its free quota is over it fails at once instead of waiting."""
+    key = os.getenv("GROQ_API_KEY") or os.getenv("GROQ")
+    return GroqModel(name, provider=GroqProvider(groq_client=AsyncGroq(api_key=key, max_retries=max_retries)))
 
 
 def build(where: str | None = None, name: str = "gpt-oss:20b") -> Model:
     if (where or os.getenv("RUN_AT", "home")) == "home":
         return OllamaModel(name, provider=OllamaProvider(base_url="http://localhost:11434/v1"))
-    # max_retries=0, so when one free quota is over it moves on at once instead of waiting
-    provider = GroqProvider(groq_client=AsyncGroq(max_retries=0))
-    return FallbackModel(*(GroqModel(m, provider=provider) for m in FREE_ON_GROQ))
+    return FallbackModel(*(on_groq(model) for model in FREE_ON_GROQ))  # the second one takes over from the first
