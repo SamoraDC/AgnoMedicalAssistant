@@ -49,11 +49,11 @@ groups:
     mãe, irmã, tia, prima, filha, amiga, vizinha, cunhada, sogra, nora, neta, avó, vó, madrinha, comadre, colega,
     sobrinha, patroa, conhecida, pai, irmão, tio, avô, vô, primo, sogro
   PESSOA: >-
-    pessoa, alguém, humano, gente, atendente, enfermeiro, médico, doutor, equipe, responsável, recepção, recepcionista,
+    pessoa, alguém, humano, gente, atendente, enfermeiro, médico, doutor, doutora, equipe, responsável, recepção, recepcionista,
     funcionário, agente, assistente social, psicóloga, acs, secretária, moça, mulher
   GOLPE: >-
     soco, tapa, murro, surra, chute, pancada, porrada, facada, empurrão, paulada, cascudo, bofetada, pontapé, beliscão,
-    cotovelada, cabeçada, joelhada, cintada, chinelada, bordoada, pisa, peia, sova, lapada, cacetada, sopapo, tabefe
+    cotovelada, cabeçada, joelhada, cintada, chinelada, bordoada, puxão, pisa, peia, sova, lapada, cacetada, sopapo, tabefe
   TIME: >-
     time, flamengo, mengão, corinthians, timão, palmeiras, verdão, são paulo, grêmio, inter, bahia, sport,
     fortaleza, ceará, cruzeiro, galo, atlético, botafogo, fluminense, brasil, seleção
@@ -68,7 +68,8 @@ groups:
     =quero, =queria, =querendo, =vontade, =penso, =pensei, =pensava, =pensando, =prefiro, =preferia, =melhor, =devia,
     =podia, =merecia
   VOU: =vou, =ia, =tentei, =tento, =tentar, =tentando, =coragem, =quase
-  AVISO: mensagem, lembrete, aviso, recado, propaganda, notificação
+  AVISO: mensagem, lembrete, aviso, recado, propaganda, notificação, zap
+  ÚTERO: útero, madre, mãe do corpo
   MANDA: >-
     =mande, =mandem, =manda, =mandar, =envie, =enviem, =envia, =enviar, =ligue, =liguem, =liga, =ligar, =avisar,
     =lembrar
@@ -137,6 +138,8 @@ typed:
   problema: pobrema probrema
   útero: utro utru
   resolve: resorve
+  mesmo: msm mesmu
+  período: priodo periudo
 
 # Words still recognised when misspelled. The same sound is enough, "samguinho", "cosseira", "firida".
 same_sound: >-
