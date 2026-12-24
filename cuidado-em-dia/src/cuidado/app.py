@@ -20,6 +20,7 @@ from .service import TEXTS, handle
 
 log = logging.getLogger("cuidado")
 MAX_MESSAGES, MAX_OPEN = 15, 300
+MAX_LENGTH = 4000  # as much as people can send on a phone, because the gate has to read all of it
 MAX_CALLS_PER_DAY = 80 * len(FREE_ON_GROQ)  # the free plan gives 100 a day to each model, this leaves some room
 
 
@@ -29,7 +30,7 @@ class Started(BaseModel):
 
 
 class Message(BaseModel):
-    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_LENGTH)]
 
 
 class Reply(BaseModel):
@@ -41,7 +42,7 @@ class Reply(BaseModel):
 class QueueItem(BaseModel):
     conversation_id: str
     reasons: list[str]
-    last_message: str
+    messages: list[str]
     identified: bool
 
 
@@ -73,8 +74,8 @@ async def start(request: Request) -> Started:
     if state.day != today:  # yesterday's talks are gone, but not the ones the unit still has to answer
         state.open = {key: conv for key, conv in state.open.items() if conv.ticket}
         state.day, state.sv = today, services(state.sv.model)  # and the week on offer moves along
-    while len(state.open) >= MAX_OPEN:
-        state.open.pop(next(iter(state.open)))  # the oldest one makes room
+    while len(state.open) >= MAX_OPEN:  # the oldest one makes room, and the ones waiting for the unit go last
+        state.open.pop(next((key for key, conv in state.open.items() if not conv.ticket), next(iter(state.open))))
     key, conv = uuid4().hex, maria()
     state.open[key] = conv
     return Started(id=key, text=TEXTS["hello"].format(name=conv.patient.first_name))
@@ -101,7 +102,7 @@ async def send(key: str, message: Message, request: Request) -> Reply:
 async def queue(request: Request, user: Annotated[str, Depends(staff)]) -> list[QueueItem]:
     log.info("%s opened the queue", user)
     return [
-        QueueItem(conversation_id=k, reasons=t.reasons, last_message=t.last_message, identified=t.identified)
+        QueueItem(conversation_id=k, reasons=t.reasons, messages=t.messages, identified=t.identified)
         for k, conv in request.app.state.open.items()
         if (t := conv.ticket)
     ]
