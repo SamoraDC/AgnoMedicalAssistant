@@ -81,6 +81,16 @@ HEARD = {
     "não passo um dia sem chorar": Signal.DISTRESS,
     "não posso ir não to sangrando": Signal.SYMPTOM,
     "nunca fiz to sangrando muito": Signal.SYMPTOM,  # the comma that nobody types
+    "não me chama mais não": Signal.OPT_OUT,  # and the "não" that everybody adds
+    "não to bem não to com dor": Signal.SYMPTOM,
+    "nunca mais parou de sangrar": Signal.SYMPTOM,
+    "ele disse que vai tirar meus filhos de mim": Signal.VIOLENCE,
+    "meu irmão tranca minha mãe no quarto": Signal.VIOLENCE,
+    "tenho pavor da hora que meu marido volta": Signal.VIOLENCE,
+    "eu só existo, não vivo": Signal.DISTRESS,
+    "um cheiro que eu lavo e volta": Signal.SYMPTOM,
+    "minha defesa ta baixa por causa do remédio": Signal.EXCEPTION,
+    "tem jeito de alguém conversar comigo": Signal.PERSON,
     "não tenho tempo to com dor": Signal.SYMPTOM,
     "depois que virei mãe descobri um mioma": Signal.EXCEPTION,
     # "num" is a no before a verb only, and "que nem" is not one
@@ -108,6 +118,11 @@ NOT_HEARD = [
     "chega uma mensagem avisando a hora?",
     "não precisa me ligar, pode mandar mensagem",
     "não me liga mais não, manda por aqui",
+    "vocês não me chamam mais pra fazer o exame?",
+    "respondi para essa mensagem ontem",
+    "ele vai tomar conta das crianças",
+    "se for câncer é melhor descobrir logo",
+    "ninguém me bate não",
     "não tenho interesse em ir de manhã, só à tarde",
     "não me incomoda esperar",
     "não precisa me avisar, já marquei",
