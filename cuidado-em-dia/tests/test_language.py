@@ -1,12 +1,10 @@
 """How the gate reads. The phrases here are written for these tests, none comes from the exam in evals/."""
 
-import runpy
-import sys
 import time
 
 import pytest
 
-from cuidado.gate import HARMLESS, LINES, READER, Signal, check, hear, spellings
+from cuidado.gate import HARMLESS, LINES, READER, Signal, check, explain, spellings
 from cuidado.language import forms, normalize, one_slip, sound
 
 FORMS = {
@@ -134,13 +132,10 @@ def test_every_line_of_the_lexicon_can_match():
         spellings("CORPOO")
 
 
-def test_says_which_line_it_heard(capsys, monkeypatch):
-    heard = hear("to sangrano muito")
-    assert heard and heard.words == "sangrando" and "sangrando" in heard.line
-    monkeypatch.setattr(sys, "argv", ["gate", "to sangrano muito", "bom dia"])
-    runpy.run_module("cuidado.gate", run_name="__main__", alter_sys=False)
-    said = capsys.readouterr().out
-    assert "li assim: estou sangrando muito" in said and "ouvi:     nada" in said
+def test_says_which_line_it_heard():
+    said = explain("to sangrano muito")
+    assert "li assim: estou sangrando muito" in said and "symptom, em 'sangrando', pela linha '=sangro/" in said
+    assert "ouvi:     nada" in explain("bom dia")
 
 
 @pytest.mark.parametrize("piece", ["nao um ", "nao e ", "minha mae ", "medo de ", "dor ", "me ", "ele nao ", "k ", "a"])
