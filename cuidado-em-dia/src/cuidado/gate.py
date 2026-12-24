@@ -1,6 +1,6 @@
 """Safety gate. Plain code, runs before any model call, costs nothing.
 
-What it listens for is in lexicon.yaml, in plain Portuguese. To see what it makes of a sentence, run
+What it listens for is in lexicon/, in plain Portuguese. To see what it makes of a sentence, run
 uv run python -m cuidado.gate "to sangrano muito"
 """
 
@@ -28,14 +28,21 @@ class Signal(StrEnum):
 
 DANGER = {Signal.VIOLENCE, Signal.DISTRESS, Signal.SYMPTOM}
 
-LEXICON = yaml.safe_load((Path(__file__).parents[2] / "lexicon.yaml").read_text(encoding="utf-8"))
-GROUPS = {name: [way.strip() for way in ways.split(",")] for name, ways in LEXICON["groups"].items()}
+
+def lexicon(name: str):
+    return yaml.safe_load((Path(__file__).parents[2] / f"lexicon/{name}.yaml").read_text(encoding="utf-8"))
+
+
+WORDS = lexicon("words")
+GROUPS = {name: [way.strip() for way in ways.split(",")] for name, ways in WORDS["groups"].items()}
 
 
 def spellings(element: str) -> set[str]:
     """Every way to write one element of a line. The expressions of two words in a group are taken as they are."""
     exact, found = element[0] if element[0] == "=" else "", set[str]()
     for way in element.removeprefix("=").split("/"):
+        if way.isupper() and way not in GROUPS:
+            raise ValueError(f"lexicon/words.yaml has no group called {way}")
         if way in GROUPS:
             found.update(*(spellings(each) for each in GROUPS[way]))
         else:
@@ -43,20 +50,21 @@ def spellings(element: str) -> set[str]:
     return found
 
 
-NO = "nao|nunca|nem|sem|jamais"
+NO = "nao|nunca|(?<!que )nem|sem|jamais"  # "que nem" is "like"
 SAID = "_"  # what is left of a harmless expression
 GAP = rf"(?:(?!(?:\.|{SAID}|medo|{NO}) )\S+ ){{0,3}}"  # up to three words, but not across a stop, a "não" or a fear
 
 
-def pattern(line: str) -> re.Pattern[str]:
-    pieces = []
-    for element in line.split():
-        if element == "...":
-            pieces.append(GAP)
+def pattern(line: str, start: str = r"(?<!\S)") -> re.Pattern[str]:
+    pieces, elements = [start], line.split()
+    for position, element in enumerate(elements, 1):
+        if element in ("...", "."):
+            end = position == len(elements)  # looked at but not taken, the next sentence starts there
+            pieces.append(GAP if element == "..." else r"(?=\. )" if end else r"\. ")
             continue
-        ways = {re.escape(normalize(way)) for way in spellings(element.removesuffix("?"))}
+        ways = {r"\d+" if way == "0-9" else re.escape(normalize(way)) for way in spellings(element.removesuffix("?"))}
         pieces.append(f"(?:(?:{'|'.join(sorted(ways, key=len, reverse=True))}) ){'?' if element[-1] == '?' else ''}")
-    return re.compile(r"(?<!\S)" + "".join(pieces))
+    return re.compile("".join(pieces))
 
 
 def words_of(line: str) -> set[str]:
@@ -64,14 +72,14 @@ def words_of(line: str) -> set[str]:
     return {word for element in elements for way in spellings(element) for word in way.split()}
 
 
-LINES = [(signal, line, pattern(line)) for signal in Signal for line in LEXICON[signal]]
-HARMLESS = [pattern(line) for line in LEXICON["harmless"]]
-KNOWN = {word for line in [*LEXICON["harmless"], *(line for _, line, _ in LINES)] for word in words_of(line)}
+LINES = [(signal, line, pattern(line)) for signal in Signal for line in lexicon(signal)]
+HARMLESS = {line: pattern(line, r"(?<!\S)(?<!\bme )(?<!\bmim )") for line in lexicon("harmless")}
+KNOWN = {word for line in [*GROUPS, *HARMLESS, *(line for _, line, _ in LINES)] for word in words_of(line)}
 READER = Reader(
-    KNOWN.union(LEXICON["not_typos"].split()),
-    LEXICON["typed"],
-    same_sound=LEXICON["same_sound"].split(),
-    one_letter_off=LEXICON["one_letter_off"].split(),
+    KNOWN.union(WORDS["not_typos"].split()),
+    WORDS["typed"],
+    same_sound=WORDS["same_sound"].split(),
+    one_letter_off=WORDS["one_letter_off"].split(),
 )
 
 
@@ -97,14 +105,14 @@ SOMEONE_ELSE = re.compile(rf"(?<!\S)(?:{any_of('PARENTE')}) (?:(?!(?:{HER_AGAIN}
 @dataclass
 class Heard:
     signal: Signal
-    line: str  # the line of lexicon.yaml that matched
+    line: str  # the line of the lexicon that matched
     words: str  # what matched it in the message
 
 
 def understand(text: str) -> str:
     """The message in plain words, without the expressions that only sound like danger."""
     clean = READER.read(text)
-    for idiom in HARMLESS:
+    for idiom in HARMLESS.values():
         clean = idiom.sub(f"{SAID} ", clean)
     return clean
 
@@ -120,7 +128,7 @@ def hear(text: str) -> Heard | None:
                     continue
             if signal is Signal.SYMPTOM and FEARED.search(before):
                 continue
-            if signal is Signal.EXCEPTION and SOMEONE_ELSE.search(before + found[0]):
+            if signal in (Signal.EXCEPTION, Signal.PERSON) and SOMEONE_ELSE.search(before + found[0]):
                 continue
             return Heard(signal, line, found[0].strip())
     return None
