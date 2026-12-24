@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from cuidado.gate import Signal, check, mask
@@ -75,3 +77,16 @@ def test_lets_questions_through(text):
 def test_private_data_becomes_a_label():
     masked = mask("meu cpf é 123.456.789-09 e o fone 12 98888-7777, email jo@ex.com")
     assert not any(x in masked for x in ("456", "8888", "jo@")) and "[CPF]" in masked
+
+
+@pytest.mark.parametrize(
+    "typed",
+    ["123 456 789 09", "123.456.789 - 09", "123 4567 8901 2345", "11 98765.4321", "+55 (11) 9 8765-4321", "jo@gmail"],
+)
+def test_private_data_typed_in_other_ways(typed):
+    assert re.fullmatch(r"meu \[\w+\] viu", mask(f"meu {typed} viu"))
+
+
+@pytest.mark.parametrize("text", ["dia 31/12 às 8h40", "tive 2 filhos em 2019", "3 de maio de 1985", "2 ou 3 dias"])
+def test_dates_and_small_numbers_stay(text):
+    assert mask(text) == text
