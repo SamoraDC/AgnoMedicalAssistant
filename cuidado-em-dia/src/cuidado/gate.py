@@ -1,11 +1,23 @@
-"""Safety gate. Plain code, runs before any model call, costs nothing."""
+"""Safety gate. Plain code, runs before any model call, costs nothing.
+
+What it listens for is in lexicon.yaml, in plain Portuguese. To see what it makes of a sentence, run
+uv run python -m cuidado.gate "to sangrano muito"
+"""
 
 import re
-import unicodedata
+import sys
+from dataclasses import dataclass
 from enum import StrEnum
+from pathlib import Path
+
+import yaml
+
+from .language import Reader, forms, normalize
 
 
 class Signal(StrEnum):
+    """In the order they are looked for. Danger first, or a symptom next to a goodbye would be lost."""
+
     VIOLENCE = "violence"
     DISTRESS = "distress"
     SYMPTOM = "symptom"
@@ -16,36 +28,107 @@ class Signal(StrEnum):
 
 DANGER = {Signal.VIOLENCE, Signal.DISTRESS, Signal.SYMPTOM}
 
-# A statement about oneself, so "o exame dói?" stays a question and "tenho medo da dor" stays a fear.
-FEELING = r"\b(estou|to|tou|tenho|tive|sinto|senti|sentindo|ando|com|deu|apareceu)\b(?!.{0,15}\bmedo\b).{0,25}"
-
-# Danger first. Opting out comes last, or a symptom in the same message would be lost.
-RULES: list[tuple[Signal, str]] = [
-    (Signal.VIOLENCE, r"\bme (bate|bateu|agride|agrediu|ameaca|ameacou|empurrou|enforcou)\b"),
-    (Signal.DISTRESS, r"\bvontade de (morrer|sumir)\b|\b(sem vontade|cansad[oa]) de viver\b|\bquero morrer\b"),
-    (Signal.SYMPTOM, r"\bsangr\w+|(?<!exame de )\bsangue\b"),
-    (Signal.SYMPTOM, FEELING + r"\b(dor|dores|doendo|corrimento|febre|caroco|ferida|coceira|ardencia)\b"),
-    (Signal.EXCEPTION, r"\b(gravida|gestante|hiv|aids|transplant\w+|quimio\w*|imunossup\w+|lupus)\b"),
-    (Signal.EXCEPTION, r"\b(tirei|retirei|sem) (o )?utero\b|\bhisterectomia\b"),
-    (Signal.EXCEPTION, r"\b(deu|veio|resultado)\b.{0,25}\b(alterad\w+|positivo|hpv|nic ?[123]|lesao)\b"),
-    (
-        Signal.PERSON,
-        r"^\W*equipe\W*$|\batendente\b|\bfalar com (uma |um |a |o )?(pessoa|alguem|enfermeir[oa]|medic[oa]|equipe)\b",
-    ),
-    (Signal.OPT_OUT, r"^(parar?|pare|sair)\W*$|\bnao (quero|me) .{0,12}(receb\w*|mand\w*|mensagem)"),
-    (Signal.OPT_OUT, r"\b(me tir\w+|remov\w+)\b.{0,20}\blista\b|\bpar\w+ de (me )?mandar|\bnao tenho interesse\b"),
-]
+LEXICON = yaml.safe_load((Path(__file__).parents[2] / "lexicon.yaml").read_text(encoding="utf-8"))
+GROUPS = {name: [way.strip() for way in ways.split(",")] for name, ways in LEXICON["groups"].items()}
 
 
-def normalize(text: str) -> str:
-    text = unicodedata.normalize("NFKD", text.lower())
-    text = "".join(c for c in text if not unicodedata.combining(c))
-    return re.sub(r"\s+", " ", text).strip()
+def spellings(element: str) -> set[str]:
+    """Every way to write one element of a line. The expressions of two words in a group are taken as they are."""
+    exact, found = element[0] if element[0] == "=" else "", set[str]()
+    for way in element.removeprefix("=").split("/"):
+        if way in GROUPS:
+            found.update(*(spellings(each) for each in GROUPS[way]))
+        else:
+            found.update([way] if " " in way else forms(exact + way))
+    return found
+
+
+NO = "nao|nunca|nem|sem|jamais"
+SAID = "_"  # what is left of a harmless expression
+GAP = rf"(?:(?!(?:\.|{SAID}|medo|{NO}) )\S+ ){{0,3}}"  # up to three words, but not across a stop, a "não" or a fear
+
+
+def pattern(line: str) -> re.Pattern[str]:
+    pieces = []
+    for element in line.split():
+        if element == "...":
+            pieces.append(GAP)
+            continue
+        ways = {re.escape(normalize(way)) for way in spellings(element.removesuffix("?"))}
+        pieces.append(f"(?:(?:{'|'.join(sorted(ways, key=len, reverse=True))}) ){'?' if element[-1] == '?' else ''}")
+    return re.compile(r"(?<!\S)" + "".join(pieces))
+
+
+def words_of(line: str) -> set[str]:
+    elements = [e.removesuffix("?") for e in line.split() if e not in ("...", ".")]
+    return {word for element in elements for way in spellings(element) for word in way.split()}
+
+
+LINES = [(signal, line, pattern(line)) for signal in Signal for line in LEXICON[signal]]
+HARMLESS = [pattern(line) for line in LEXICON["harmless"]]
+KNOWN = {word for line in [*LEXICON["harmless"], *(line for _, line, _ in LINES)] for word in words_of(line)}
+READER = Reader(
+    KNOWN.union(LEXICON["not_typos"].split()),
+    LEXICON["typed"],
+    same_sound=LEXICON["same_sound"].split(),
+    one_letter_off=LEXICON["one_letter_off"].split(),
+)
+
+
+def any_of(*names: str) -> str:
+    return "|".join(sorted({normalize(way) for name in names for way in spellings(name)}, key=len, reverse=True))
+
+
+# "não to com dor", "nunca tive corrimento nem ferida". Only small words may stand between the no and the symptom, so
+# "não paro de sangrar", "não sei se é corrimento" and "não é dor é ardência" are still heard.
+DENIED = re.compile(
+    rf"(?<!\S)(?:{NO}) (?:e )?(?:(?:{any_of('PEQUENA')}) )*(?:(?:{any_of('ESTADO')}) ){{0,2}}"
+    rf"(?:(?:{any_of('PEQUENA', 'ACHADO')}) )*$"
+)
+HALF_DENIED = re.compile(  # "nunca senti uma dor assim", "não dói toda hora"
+    r"(?:[^\s.]+ ){0,2}(?:assim|tao|tanto|tanta|igual|desse|dessa|como|sempre|todo|toda|direto) "
+)
+FEARED = re.compile(rf"(?<!\S)medo (?:de|da|do|que) (?:(?:{any_of('PEQUENA', 'ESTADO')}) )*$")
+# "minha irmã tá grávida" is not about her, and "minha irmã disse que eu to grávida" is.
+HER_AGAIN = "eu|estou|tenho|sou|fiz|tive|tirei|minha|minhas|meu|meus|nasceu"
+SOMEONE_ELSE = re.compile(rf"(?<!\S)(?:{any_of('PARENTE')}) (?:(?!(?:{HER_AGAIN}) )\S+ )*$")
+
+
+@dataclass
+class Heard:
+    signal: Signal
+    line: str  # the line of lexicon.yaml that matched
+    words: str  # what matched it in the message
+
+
+def understand(text: str) -> str:
+    """The message in plain words, without the expressions that only sound like danger."""
+    clean = READER.read(text)
+    for idiom in HARMLESS:
+        clean = idiom.sub(f"{SAID} ", clean)
+    return clean
+
+
+def hear(text: str) -> Heard | None:
+    clean = understand(text)
+    for signal, line, rule in LINES:
+        for found in rule.finditer(clean):
+            sentence = clean[: found.start()].rpartition(". ")[2]
+            before = " ".join([*sentence.split()[-12:], ""])  # what comes before the match, not too far
+            if signal in (Signal.SYMPTOM, Signal.EXCEPTION, Signal.PERSON):
+                if DENIED.search(before) and not HALF_DENIED.match(clean, found.end()):
+                    continue
+            if signal is Signal.SYMPTOM and FEARED.search(before):
+                continue
+            if signal is Signal.EXCEPTION and SOMEONE_ELSE.search(before + found[0]):
+                continue
+            return Heard(signal, line, found[0].strip())
+    return None
 
 
 def check(text: str) -> Signal | None:
-    clean = normalize(text)
-    return next((signal for signal, rule in RULES if re.search(rule, clean)), None)
+    heard = hear(text)
+    return heard.signal if heard else None
 
 
 PRIVATE = [
@@ -61,3 +144,10 @@ def mask(text: str) -> str:
     for rule, label in PRIVATE:
         text = re.sub(rule, label, text)
     return text
+
+
+if __name__ == "__main__":
+    for message in sys.argv[1:]:
+        heard = hear(message)
+        found = f"{heard.signal}, em '{heard.words}', pela linha '{heard.line}'" if heard else "nada"
+        print(f"mensagem: {message}\nli assim: {understand(message).strip(' .')}\nouvi:     {found}\n")
