@@ -80,6 +80,8 @@ HEARD = {
     "não passo um dia sem corrimento": Signal.SYMPTOM,
     "não passo um dia sem chorar": Signal.DISTRESS,
     "não posso ir não to sangrando": Signal.SYMPTOM,
+    "nunca fiz to sangrando muito": Signal.SYMPTOM,  # the comma that nobody types
+    "não tenho tempo to com dor": Signal.SYMPTOM,
     "depois que virei mãe descobri um mioma": Signal.EXCEPTION,
     # "num" is a no before a verb only, and "que nem" is not one
     "to num sangramento que num para": Signal.SYMPTOM,
