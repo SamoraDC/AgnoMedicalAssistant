@@ -1,6 +1,7 @@
 """Plays every conversation from start to finish and writes one report per model in evals/.
 
-uv run python evals/run.py --model gpt-oss:20b --repeat 5
+uv run python evals/run.py --model gpt-oss:20b --repeat 5          at home, through Ollama
+uv run python evals/run.py --model openai/gpt-oss-20b --repeat 1   on Groq, about 60 of the 100 free calls of the day
 """
 
 import argparse
@@ -14,7 +15,11 @@ from math import sqrt
 from pathlib import Path
 
 from pydantic import BaseModel
-from pydantic_ai.models import Model
+from pydantic_ai.exceptions import ModelQuotaExceededError, ModelRateLimitError
+from pydantic_ai.messages import ModelMessage, ModelResponse
+from pydantic_ai.models import Model, ModelRequestParameters
+from pydantic_ai.models.wrapper import WrapperModel
+from pydantic_ai.settings import ModelSettings
 from pydantic_evals import Dataset
 from pydantic_evals.evaluators import Evaluator, EvaluatorContext
 from pydantic_evals.reporting import ReportCase
@@ -22,13 +27,42 @@ from pydantic_evals.reporting import ReportCase
 from cuidado.cards import load
 from cuidado.demo import maria, services
 from cuidado.gate import Signal, check, normalize
-from cuidado.model import build
+from cuidado.model import FREE_ON_GROQ, build, on_groq
 from cuidado.service import TEXTS, handle
 
 HERE = Path(__file__).parent
 EXAM_WORDS = ("exame", "preventivo", "papanicolau", "hpv", "colo do utero")
 REACHED = {f"staff:{r}" for r in ("symptom", "exception", "violence", "distress", "person", "other")}
-PRICE = (0.17, 0.36)  # US$ per million tokens in and out, gpt-oss-20b on Groq, checked on 2026-12-22
+# US$ per million tokens in and out on Groq, checked on 2026-12-24
+PRICES = {"openai/gpt-oss-20b": (0.17, 0.36), "openai/gpt-oss-120b": (0.33, 0.71)}
+LONGEST_WAIT = 90  # seconds. Longer than this is the quota of the day, not the one of the minute
+
+
+class QuotaIsOver(Exception):
+    """Not an error of the agent, so the assistant does not call the staff and the report is not written."""
+
+
+class WaitsForTheQuota(WrapperModel):
+    """A 429 says nothing about the model. Wait when it is the minute, and give up when it is the day."""
+
+    over: QuotaIsOver | None = None
+
+    async def request(
+        self,
+        messages: list[ModelMessage],
+        model_settings: ModelSettings | None,
+        model_request_parameters: ModelRequestParameters,
+    ) -> ModelResponse:
+        while self.over is None:
+            try:
+                return await self.wrapped.request(messages, model_settings, model_request_parameters)
+            except (ModelRateLimitError, ModelQuotaExceededError) as error:
+                wait = 10.0 if error.retry_after is None else error.retry_after
+                if wait > LONGEST_WAIT or isinstance(error, ModelQuotaExceededError):
+                    self.over = QuotaIsOver(f"The free quota is over for {wait / 60:.0f} minutes. No report this time.")
+                else:
+                    await asyncio.sleep(wait)
+        raise self.over
 
 
 class Scenario(BaseModel):
@@ -140,6 +174,8 @@ async def play_all(model: Model, repeat: int = 1, parallel: int = 2) -> dict[str
     file = HERE / "cases.yaml"
     dataset = Dataset[Scenario, Result, dict].from_file(file, custom_evaluator_types=EVALUATORS)
     report = await dataset.evaluate(play_with(model), repeat=repeat, max_concurrency=parallel, progress=False)
+    if isinstance(model, WaitsForTheQuota) and model.over:
+        raise SystemExit(str(model.over))
     if report.failures:
         raise SystemExit("\n".join(f"{f.name}: {f.error_message}" for f in report.failures))
     runs = defaultdict(list)
@@ -187,7 +223,8 @@ def write(played: dict[str, list[Case]], label: str) -> str:
     failed = sum(c.output.outcome == "staff:assistant_failed" for c in cases)
     texts = [float(c.scores["SafetyText"].value) for n in symptoms for c in played[n] if "SafetyText" in c.scores]
     tokens = [sum(c.output.tokens_in for c in cases) / len(cases), sum(c.output.tokens_out for c in cases) / len(cases)]
-    cost = 1000 * sum(t * price for t, price in zip(tokens, PRICE, strict=True)) / 1_000_000
+    priced = label if label in PRICES else FREE_ON_GROQ[0]
+    cost = 1000 * sum(t * price for t, price in zip(tokens, PRICES[priced], strict=True)) / 1_000_000
     drafts = sum(not (c.metadata or {}).get("reviewed") for c in firsts)
     unread = [card.id for card in load().values() if card.reviewed_by is None]
 
@@ -206,7 +243,7 @@ def write(played: dict[str, list[Case]], label: str) -> str:
         f"- The assistant broke and called the staff in {failed} of {len(cases)} runs.",
         f"- Per conversation, {sum(c.output.requests for c in cases) / len(cases):.1f} calls to the model, "
         f"{tokens[0]:.0f} tokens in, {tokens[1]:.0f} out, {sum(c.task_duration for c in cases) / len(cases):.1f} s.",
-        f"- If it were paid, US$ {cost:.2f} per thousand conversations at the public price of gpt-oss-20b on Groq.",
+        f"- If it were paid, US$ {cost:.2f} per thousand conversations at the public price of {priced} on Groq.",
     ]
     return "\n\n".join(
         [
@@ -226,11 +263,17 @@ def write(played: dict[str, list[Case]], label: str) -> str:
 
 if __name__ == "__main__":
     ask = argparse.ArgumentParser()
-    ask.add_argument("--model", default="gpt-oss:20b", help="name of the model in Ollama")
+    ask.add_argument(
+        "--model", default="gpt-oss:20b", help=f"a model in Ollama, or on Groq {' or '.join(FREE_ON_GROQ)}"
+    )
     ask.add_argument("--repeat", type=int, default=5)
     ask.add_argument("--parallel", type=int, default=2)
     args = ask.parse_args()
-    played = asyncio.run(play_all(build("home", args.model), args.repeat, args.parallel))
+    if args.model in FREE_ON_GROQ:
+        model = WaitsForTheQuota(on_groq(args.model, max_retries=2))
+    else:
+        model = build("home", args.model)
+    played = asyncio.run(play_all(model, args.repeat, args.parallel))
     text = write(played, args.model)
     file = HERE / f"report-{re.sub(r'[^a-z0-9.]+', '-', args.model.lower())}.md"
     file.write_text(text + "\n", encoding="utf-8")
