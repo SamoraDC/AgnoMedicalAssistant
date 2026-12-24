@@ -317,7 +317,7 @@ async def test_silence_after_the_hand_off_until_new_danger(conv, sv):
     await identify(conv, sv)
     await handle(conv, "acho que to grávida", sv)
     assert await handle(conv, "alguém aí?", sv) is None  # a person has the conversation now
-    assert conv.ticket.last_message == "alguém aí?"
+    assert conv.ticket.messages == ["acho que to grávida", "alguém aí?"]  # the one that opened it is never lost
     assert await handle(conv, "to sangrando muito", sv) == TEXTS[Signal.SYMPTOM]
     assert await handle(conv, "ainda to sangrando", sv) is None
     assert await handle(conv, "EQUIPE", sv) is None
