@@ -71,7 +71,7 @@ def test_the_page_runs_on_the_models_of_openai(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "not-a-key")
     chain = build("page")
     assert isinstance(chain, FallbackModel)
-    assert [model.model_name for model in chain.models] == ["openai/gpt-oss-20b", "openai/gpt-oss-120b"]
+    assert [model.model_name for model in chain.models] == ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
     assert web.MAX_CALLS_PER_DAY < 100 * len(FREE_ON_GROQ)  # what the free plan gives in a day
 
 
