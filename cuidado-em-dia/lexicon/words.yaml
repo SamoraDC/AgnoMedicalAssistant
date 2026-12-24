@@ -9,13 +9,15 @@
 #   mais?            may or may not be there
 #   CORPO            any expression of that group
 #   .                where a sentence starts or ends
+#   (dúvida)         has to come next, but stays in the sentence for the other lines to hear
 #   0-9              any number, inside a group
 #
 # Accents, capitals, repeated letters, abbreviations and most typing mistakes are taken care of. A symptom that is
 # denied, "não to com dor", or feared, "tenho medo de sangrar", is not a symptom. Violence and distress always count.
 # What each file listens for is in its name, and harmless.yaml has what is said every day and only sounds like danger.
 # To see what the gate makes of a sentence, run   uv run python -m cuidado.gate "to sangrano muito"
-# The conversations in evals/cases.yaml are the exam. Never copy a phrase from there to here.
+# evals/cases.yaml and evals/gate.yaml are the exams. Never copy a phrase from there to here, there are other messages to
+# work with in evals/gate-practice.yaml.
 
 groups:
   ÍNTIMO: >-
@@ -26,6 +28,7 @@ groups:
   CORPO: >-
     ÍNTIMO, barriga, ventre, umbigo, colo, trompa, bexiga, quadril, cadeira, costa, costela, rim, rins, lombar,
     bumbum, bunda, perna, pescoço, cabeça, estômago, garganta, nuca, corpo, osso, bucho, pança, lado, quarto
+  ÀSVEZES: às vezes, vez em quando, volta e meia, tem dia que, tem dias que, tem hora que, tem horas que, do nada
   XIXI: xixi, urina, urinar, mijar, mijo, no banheiro, ao banheiro
   RELAÇÃO: >-
     relação, relações, transar, sexo, penetração, namorar, fazer amor, faço amor, faz amor, fizemos amor, me procura
@@ -45,6 +48,7 @@ groups:
     pai dos meus filhos, pai do meu filho, pai da minha filha, pai das crianças, pai das minhas filhas
   HOMEM: PARCEIRO, pai, irmão, filho, tio, cunhado, genro, primo, avô, vizinho, patrão, neto, sogro
   CRIANÇA: bebê, neném, nenê, criança, filho, neto, menino, moleque, sobrinho
+  ELETÁ: =está, =estava, =ficou, =fica, =amanheceu, =acordou, =tem, =teve, =pegou, =vive, =anda, =só
   PARENTE: >-
     mãe, irmã, tia, prima, filha, amiga, vizinha, cunhada, sogra, nora, neta, avó, vó, madrinha, comadre, colega,
     sobrinha, patroa, conhecida, pai, irmão, tio, avô, vô, primo, sogro
@@ -65,7 +69,7 @@ groups:
     33, 34, 35, 36, 37, 38, 39, 40, 41, 42
   REMÉDIO: remédio, comprimido, calmante, rivotril
   QUERO: >-
-    =quero, =queria, =querendo, =vontade, =penso, =pensei, =pensava, =pensando, =prefiro, =preferia, =melhor, =devia,
+    =quero, =queria, =querendo, =vontade, =penso, =pensei, =pensava, =pensando, =pensar, =prefiro, =preferia, =melhor, =devia,
     =podia, =merecia
   VOU: =vou, =ia, =tentei, =tento, =tentar, =tentando, =coragem, =quase
   AVISO: mensagem, lembrete, aviso, recado, propaganda, notificação, zap
@@ -76,6 +80,11 @@ groups:
   TIRA: >-
     =tira, =tire, =tirar, =tirem, =remove, =remova, =remover, =removam, =exclui, =exclua, =excluir, =apaga, =apague,
     =apagar
+  # Next to one of these it is not a goodbye, she is only saying how or when
+  CONTINUA: >-
+    por aqui, prefiro, só mensagem, só por mensagem, só zap, só no zap, só pelo zap, pode mandar, pode ligar, pode marcar,
+    quero marcar, quero agendar, quero fazer, vou marcar, vou fazer, já marquei, já agendei, já fiz, outro dia, outra hora,
+    outro horário, outro posto, outro lugar, de manhã, de tarde, à tarde, de noite, à noite
   # Small words and verbs that may stand between a "não" and what is being denied
   PEQUENA: >-
     com, de, do, um, uma, uns, umas, o, nenhum, nada, mais, muito, eu, me, nem, ou, qualquer, tipo, ainda, até,
@@ -112,7 +121,7 @@ typed:
   nada: nd
   agora: agr
   com: c cm cum
-  para: p pra pro
+  pra: p pro
   por favor: pfv pfvr pf
   número: nr nro
   celular: cel celu
