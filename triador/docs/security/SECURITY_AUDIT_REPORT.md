@@ -1,4 +1,4 @@
-# Security Audit Report - AgnoMedicalAssistant
+# Security Audit Report - Triador
 **Version:** 1.0
 **Date:** 2025-11-11
 **Reviewer:** Security & Compliance Review Agent
@@ -8,7 +8,7 @@
 
 ## Executive Summary
 
-This comprehensive security audit identifies **CRITICAL vulnerabilities** in the AgnoMedicalAssistant system that must be addressed before deployment in any healthcare environment. The system currently lacks fundamental security controls required for HIPAA/LGPD compliance and medical data protection.
+This comprehensive security audit identifies **CRITICAL vulnerabilities** in the Triador system that must be addressed before deployment in any healthcare environment. The system currently lacks fundamental security controls required for HIPAA/LGPD compliance and medical data protection.
 
 ### Risk Classification
 - 🔴 **CRITICAL**: 8 issues (Immediate action required)
@@ -29,7 +29,7 @@ This comprehensive security audit identifies **CRITICAL vulnerabilities** in the
 ```python
 # main.py - No authentication present
 def main():
-    print("Hello from agnomedicalassistant!")
+    print("Hello from triador!")
 ```
 
 **Required Implementation:**
@@ -867,7 +867,7 @@ settings.validate()
 **Environment Variable Template (.env.example):**
 ```bash
 # Database Configuration
-DATABASE_URL=postgresql://user@localhost:5432/agno_medical
+DATABASE_URL=postgresql://user@localhost:5432/triador
 DB_PASSWORD=<REPLACE_WITH_SECRET>
 
 # API Keys
@@ -1923,7 +1923,7 @@ phi_access_count = Counter(
 
 ### Overall Security Posture: 🔴 CRITICAL
 
-The AgnoMedicalAssistant system in its current state poses **EXTREME RISK** to patient safety, data privacy, and regulatory compliance. **The system MUST NOT be deployed** to production without addressing all critical and high-priority issues.
+The Triador system in its current state poses **EXTREME RISK** to patient safety, data privacy, and regulatory compliance. **The system MUST NOT be deployed** to production without addressing all critical and high-priority issues.
 
 ### Risk Score: 2.1/10
 
