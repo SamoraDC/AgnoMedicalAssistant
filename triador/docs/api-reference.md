@@ -1,10 +1,10 @@
 # API Reference
 
-Complete OpenAPI 3.0 specification for the Agno Medical Assistant REST API.
+Complete OpenAPI 3.0 specification for the Triador REST API.
 
 ## Base Information
 
-- **Base URL**: `https://api.agnomedical.example.com/v1`
+- **Base URL**: `https://api.triador.example.com/v1`
 - **Protocol**: HTTPS only
 - **Authentication**: OAuth2 with JWT Bearer tokens
 - **Content-Type**: `application/json` (default), `multipart/form-data` (file uploads)
@@ -549,13 +549,13 @@ Content-Type: application/json
 ```json
 {
   "session_id": "rtc_session_456",
-  "signaling_server": "wss://signal.agnomedical.example.com",
+  "signaling_server": "wss://signal.triador.example.com",
   "ice_servers": [
     {
-      "urls": "stun:stun.agnomedical.example.com:3478"
+      "urls": "stun:stun.triador.example.com:3478"
     },
     {
-      "urls": "turn:turn.agnomedical.example.com:3478",
+      "urls": "turn:turn.triador.example.com:3478",
       "username": "temporary_user",
       "credential": "temporary_password"
     }
@@ -751,4 +751,4 @@ Import this into Swagger UI or Postman for interactive API exploration.
 
 **API Version**: 1.0.0
 **Last Updated**: 2025-11-11
-**Support**: api-support@agnomedical.example.com
+**Support**: api-support@triador.example.com
