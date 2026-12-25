@@ -1,18 +1,19 @@
-"""Base agent class following Agno framework patterns."""
+"""Base class shared by all agents: settings, calls to the model, retries and monitoring."""
 from abc import ABC, abstractmethod
-from typing import Any, Optional
+from contextlib import nullcontext
+from typing import Any
 
 from loguru import logger
 from pydantic import BaseModel, Field
 from tenacity import (
     retry,
+    retry_if_exception_type,
     stop_after_attempt,
     wait_exponential,
-    retry_if_exception_type,
 )
 
 from src.config import get_settings
-from src.core.exceptions import LLMError, TriadorError
+from src.core.exceptions import LLMError
 
 
 class AgentConfig(BaseModel):
@@ -31,7 +32,7 @@ class AgentConfig(BaseModel):
 class BaseAgent(ABC):
     """Base class for all AI agents in the medical assistant system.
 
-    Follows Agno framework patterns for agent implementation with:
+    Every agent gets from here:
     - Structured configuration
     - Error handling with retries
     - Observability integration
@@ -49,7 +50,7 @@ class BaseAgent(ABC):
         self._setup_logging()
 
         # Initialize Langfuse if enabled
-        self.langfuse = None
+        self.langfuse: Any = None
         if config.enable_observability and self.settings.langfuse_enabled:
             self._init_langfuse()
 
@@ -86,7 +87,7 @@ class BaseAgent(ABC):
     async def _call_llm(
         self,
         prompt: str,
-        system_prompt: Optional[str] = None,
+        system_prompt: str | None = None,
         **kwargs: Any
     ) -> str:
         """Call LLM with retry logic and observability.
@@ -107,7 +108,7 @@ class BaseAgent(ABC):
 
             client = Groq(api_key=self.settings.groq_api_key)
 
-            messages = []
+            messages: list[Any] = []
             if system_prompt or self.config.system_prompt:
                 messages.append({
                     "role": "system",
@@ -116,35 +117,37 @@ class BaseAgent(ABC):
 
             messages.append({"role": "user", "content": prompt})
 
-            # Start Langfuse trace if enabled
-            trace_id = None
+            model = kwargs.get("model", self.config.model)
+
+            # The record opens before the call and closes after it, so Langfuse also gets the time
+            record: Any = nullcontext()
             if self.langfuse:
-                trace = self.langfuse.trace(name=f"{self.config.name}_call")
-                trace_id = trace.id
-
-            response = client.chat.completions.create(
-                model=kwargs.get("model", self.config.model),
-                messages=messages,
-                temperature=kwargs.get("temperature", self.config.temperature),
-                max_tokens=kwargs.get("max_tokens", self.config.max_tokens),
-            )
-
-            result = response.choices[0].message.content
-
-            # Log to Langfuse
-            if self.langfuse and trace_id:
-                self.langfuse.generation(
-                    trace_id=trace_id,
+                record = self.langfuse.start_as_current_observation(
+                    as_type="generation",
                     name=f"{self.config.name}_generation",
-                    model=self.config.model,
+                    model=model,
                     input=messages,
-                    output=result,
-                    usage={
-                        "input_tokens": response.usage.prompt_tokens,
-                        "output_tokens": response.usage.completion_tokens,
-                        "total_tokens": response.usage.total_tokens,
-                    }
                 )
+
+            with record as generation:
+                response = client.chat.completions.create(
+                    model=model,
+                    messages=messages,
+                    temperature=kwargs.get("temperature", self.config.temperature),
+                    max_tokens=kwargs.get("max_tokens", self.config.max_tokens),
+                )
+
+                result = response.choices[0].message.content or ""
+
+                if generation and response.usage:
+                    generation.update(
+                        output=result,
+                        usage_details={
+                            "input": response.usage.prompt_tokens,
+                            "output": response.usage.completion_tokens,
+                            "total": response.usage.total_tokens,
+                        }
+                    )
 
             logger.info(f"{self.config.name} LLM call successful")
             return result
@@ -154,7 +157,7 @@ class BaseAgent(ABC):
             raise LLMError(
                 f"LLM call failed for {self.config.name}",
                 details={"error": str(e)}
-            )
+            ) from e
 
     @abstractmethod
     async def process(self, input_data: dict[str, Any]) -> dict[str, Any]:
