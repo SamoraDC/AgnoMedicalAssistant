@@ -7,8 +7,8 @@ Simulates realistic latency for performance testing
 
 import asyncio
 import time
-from typing import Dict, List, Optional, Any
 from dataclasses import dataclass, field
+from typing import Any
 
 
 @dataclass
@@ -38,7 +38,7 @@ class MockChoice:
 class MockChatCompletion:
     """Mock chat completion response"""
     id: str
-    choices: List[MockChoice]
+    choices: list[MockChoice]
     usage: MockUsage
     model: str
     created: int = field(default_factory=lambda: int(time.time()))
@@ -75,11 +75,11 @@ class MockGroqClient:
         self.error_rate = error_rate
         self.call_count = 0
         self.total_tokens = 0
-        self.call_history: List[Dict[str, Any]] = []
+        self.call_history: list[dict[str, Any]] = []
 
     async def chat_completion(
         self,
-        messages: List[Dict[str, str]],
+        messages: list[dict[str, str]],
         model: str = "mixtral-8x7b-32768",
         temperature: float = 0.7,
         max_tokens: int = 1024,
@@ -260,7 +260,7 @@ Confidence: 0.70"""
         import random
         return random.random() < self.error_rate
 
-    def _count_tokens(self, messages: List[Dict[str, str]]) -> int:
+    def _count_tokens(self, messages: list[dict[str, str]]) -> int:
         """Rough token count estimation (4 chars ≈ 1 token)"""
         total_chars = sum(len(msg.get("content", "")) for msg in messages)
         return total_chars // 4
@@ -271,7 +271,7 @@ Confidence: 0.70"""
         self.total_tokens = 0
         self.call_history.clear()
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         """Get client statistics"""
         return {
             "call_count": self.call_count,
