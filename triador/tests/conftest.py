@@ -270,7 +270,7 @@ def multi_specialty_case_data():
 @pytest.fixture
 def sample_medical_document(tmp_path):
     """Create sample medical document PDF"""
-    import fitz
+    import pymupdf
 
     pdf_path = tmp_path / "lab_report.pdf"
     lines = [
@@ -281,7 +281,7 @@ def sample_medical_document(tmp_path):
         "BNP: 450 pg/mL (High)",
         "Total Cholesterol: 220 mg/dL",
     ]
-    with fitz.open() as document:
+    with pymupdf.open() as document:
         document.new_page().insert_text((100, 100), lines)
         document.save(pdf_path)
 
