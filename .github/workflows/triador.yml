@@ -1,0 +1,26 @@
+name: Triador
+on:
+  push:
+    paths: ["triador/**", ".github/workflows/triador.yml"]
+  pull_request:
+    paths: ["triador/**", ".github/workflows/triador.yml"]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: triador
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false  # Almost everything comes ready from PyPI, so there is little to keep
+      # The tests of scanned documents need these two, and without Tesseract they would be skipped
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-por poppler-utils
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run mypy src
+      - run: uv run pytest

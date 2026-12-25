@@ -1,276 +1,46 @@
-# Agno Medical Assistant
+# Cuidado em Dia
 
-AI-powered medical assistant system with triage, RAG (Retrieval-Augmented Generation), and OCR capabilities.
+**Português** · [English](#in-english)
 
-## Features
+Quando a unidade de saúde avisa que o exame preventivo está atrasado, muita gente responde. Pergunta se dói, desconfia que é golpe, pede um horário de manhã, conta no meio da frase que está sangrando. O Cuidado em Dia é o assistente que conduz essa conversa em português do Brasil, do jeito que as pessoas digitam no celular.
 
-- **Triador (Triage) Agent**: AI-powered symptom assessment with Chain-of-Thought reasoning
-- **RAG System**: Medical knowledge retrieval using DuckDB vector storage
-- **OCR Processing**: Document text extraction with PyMuPDF and Tesseract fallback
-- **FastAPI Backend**: Production-ready API with security middleware
-- **Langfuse Integration**: Observability and monitoring for AI operations
+Nele o modelo de linguagem lê e escolhe, e nunca escreve. Toda mensagem passa primeiro por um portão feito só de regras, que procura violência, sofrimento e sintoma e entrega o que encontra a uma pessoa da equipe. O resto vai para o modelo, que aponta uma entre seis decisões, e código comum confere, marca o horário e envia um texto que já estava pronto. Na dúvida, quem responde é gente.
 
-## Architecture
+O portão foi medido em duas provas, com mensagens que ele nunca tinha lido. Sozinho, fez chegar a uma pessoa 194 das 216 que precisavam chegar, e o modelo atrás dele pegou quase tudo o que sobrou.
 
-```
-src/
-├── agents/          # AI agents (Triador, etc.)
-├── api/             # FastAPI application and routes
-├── core/            # Base classes and exceptions
-├── rag/             # RAG pipeline and vector store
-├── ocr/             # OCR processing
-├── config/          # Configuration management
-└── utils/           # Utility functions
+> **Estado: primeiro rascunho.** As pessoas, a unidade, os horários e as mensagens são inventados, e nenhum profissional de saúde revisou o projeto. É um estudo independente e não está pronto para pacientes de verdade.
 
-tests/
-├── unit/            # Unit tests
-└── integration/     # Integration tests
+Para conversar com ele não é preciso chave nem modelo, só o Git e o [uv](https://docs.astral.sh/uv/). Você fala como Maria, nascida em 3 de maio, e uma palavra-chave faz o papel do modelo.
 
-config/              # Configuration files (.env)
-docs/                # Documentation
-examples/            # Example usage scripts
-```
-
-## Quick Start
-
-### Prerequisites
-
-- Python 3.11+
-- UV package manager
-- Groq API key (for LLM access)
-- Optional: Tesseract OCR for scanned documents
-
-### Installation
-
-1. **Clone the repository**:
 ```bash
-git clone <repository-url>
-cd AgnoMedicalAssistant
-```
-
-2. **Install UV** (if not already installed):
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
-
-3. **Create virtual environment and install dependencies**:
-```bash
-# UV automatically creates a virtual environment
+git clone https://github.com/SamoraDC/CuidadoEmDia.git
+cd CuidadoEmDia/cuidado-em-dia
 uv sync
+uv run python -m cuidado.terminal --simple
 ```
 
-4. **Install additional dependencies as needed**:
-```bash
-# Core dependencies (already in pyproject.toml)
-uv add agno groq langfuse fastapi uvicorn duckdb sentence-transformers
+| Pasta | O que é |
+| --- | --- |
+| [`cuidado-em-dia/`](cuidado-em-dia/README.md) | O projeto, com a explicação completa de como cada peça funciona, de como a pesquisa foi feita e de como refazer cada número |
+| [`triador/`](triador/README.md) | O primeiro projeto deste repositório, um agente que estima a urgência de um caso pelos sintomas. Está pausado |
 
-# OCR dependencies
-uv add pymupdf pytesseract pillow pdf2image
+## In English
 
-# Development dependencies
-uv add --dev pytest pytest-asyncio pytest-cov black ruff mypy
-```
+When a health unit writes to say that a cervical screening is overdue, many people answer. They ask if it hurts, they suspect a scam, they want a morning slot, and sometimes they mention in the middle of a sentence that they are bleeding. Cuidado em Dia, roughly "care, up to date", is the assistant that handles this conversation in Brazilian Portuguese, the way people type on a phone.
 
-5. **Configure environment**:
-```bash
-cp config/.env.example .env
-# Edit .env and add your API keys
-```
+In it the language model reads and chooses, and never writes. Every message goes first through a gate made only of rules, which looks for violence, distress and symptoms and hands what it finds to a person on the staff. The rest goes to the model, which points to one of six decisions, and plain code checks it, books the slot and sends a text that was already written. When in doubt, a person answers.
 
-6. **Set up Groq API key**:
-- Get your API key from [Groq Console](https://console.groq.com/)
-- Add to `.env`: `GROQ_API_KEY=your-key-here`
+The gate was measured in two exams, with messages it had never read. On its own it brought to a person 194 of the 216 that had to get there, and the model behind it caught almost all of the rest.
 
-### Running the Application
+> **Status: first draft.** The people, the health unit, the slots and the messages are made up, and no health professional has reviewed the project. It is an independent study and is not ready for real patients.
 
-**Start the FastAPI server**:
-```bash
-uv run uvicorn src.api.app:app --reload --host 0.0.0.0 --port 8000
-```
+The four commands above are enough to talk to it, with no key and no model. You talk as Maria, born on "3 de maio", and a keyword plays the part of the model.
 
-**Access the API**:
-- API Docs: http://localhost:8000/api/docs
-- Health Check: http://localhost:8000/health
+| Folder | What it is |
+| --- | --- |
+| [`cuidado-em-dia/`](cuidado-em-dia/README.en.md) | The project, with the full explanation of how each piece works, how the research was done and how to redo each number |
+| [`triador/`](triador/README.md) | The first project of this repository, an agent that estimates how urgent a case is from the symptoms. It is paused |
 
-## Usage Examples
+## Licença / License
 
-### Triage Agent
-
-```python
-from src.agents import TriadorAgent
-from src.core import AgentConfig
-
-# Initialize agent
-config = AgentConfig(
-    name="Triador",
-    model="llama-3.3-70b-versatile",
-    enable_observability=True
-)
-agent = TriadorAgent(config)
-
-# Perform triage
-async with agent:
-    result = await agent.process({
-        "symptoms": "severe chest pain radiating to left arm",
-        "age": 55,
-        "gender": "male",
-        "symptom_duration": "30 minutes",
-        "severity_rating": 9
-    })
-
-    print(f"Urgency: {result['triage_result']['urgency_level']}")
-    print(f"Reasoning: {result['triage_result']['reasoning']}")
-    print(f"Actions: {result['triage_result']['recommended_actions']}")
-```
-
-### RAG System
-
-```python
-from src.rag import RAGPipeline
-
-# Initialize RAG pipeline
-rag = RAGPipeline()
-
-# Ingest medical document
-result = rag.ingest_document(
-    text="Medical knowledge content...",
-    metadata={"source": "medical_textbook", "chapter": "cardiology"},
-    doc_id="cardio_001"
-)
-
-# Query the knowledge base
-query_result = rag.query(
-    query="What are the symptoms of myocardial infarction?",
-    k=5
-)
-
-print(f"Found {query_result['num_results']} relevant documents")
-for doc in query_result['results']:
-    print(f"- {doc['content'][:100]}... (score: {doc['similarity_score']:.3f})")
-```
-
-### OCR Processing
-
-```python
-from src.ocr import OCRProcessor
-
-# Initialize OCR processor
-ocr = OCRProcessor()
-
-# Process document
-result = ocr.process("medical_report.pdf")
-
-print(f"Extracted {result.page_count} pages using {result.method}")
-print(f"Text: {result.text[:200]}...")
-```
-
-## Development
-
-### Running Tests
-
-```bash
-# Run all tests
-uv run pytest
-
-# Run with coverage
-uv run pytest --cov=src tests/
-
-# Run specific test file
-uv run pytest tests/unit/test_triador.py
-```
-
-### Code Quality
-
-```bash
-# Format code
-uv run black src/ tests/
-
-# Lint
-uv run ruff check src/ tests/
-
-# Type checking
-uv run mypy src/
-```
-
-### Adding New Dependencies
-
-```bash
-# Add production dependency
-uv add package-name
-
-# Add development dependency
-uv add --dev package-name
-
-# Update dependencies
-uv sync
-```
-
-## Configuration
-
-All configuration is managed through environment variables (see `config/.env.example`):
-
-- **Application**: Basic app settings
-- **Security**: API keys and tokens
-- **Groq**: LLM model configuration
-- **Langfuse**: Observability settings (optional)
-- **RAG**: Embedding and vector store settings
-- **OCR**: Document processing configuration
-
-## Project Structure Details
-
-### Agents (`src/agents/`)
-AI agents following Agno framework patterns:
-- `triador.py`: Medical triage agent with CoT reasoning
-
-### Core (`src/core/`)
-- `base_agent.py`: Base class for all agents with LLM integration
-- `exceptions.py`: Custom exception hierarchy
-
-### RAG (`src/rag/`)
-- `vectorstore.py`: DuckDB-based vector storage
-- `pipeline.py`: Complete RAG pipeline with chunking and retrieval
-
-### OCR (`src/ocr/`)
-- `processor.py`: Document text extraction with fallback strategies
-
-### API (`src/api/`)
-- `app.py`: FastAPI application with middleware and error handling
-
-### Configuration (`src/config/`)
-- `settings.py`: Pydantic-based configuration management
-
-### Cuidado em Dia (`cuidado-em-dia/`)
-An independent project with its own dependencies, tests and README, in [English](cuidado-em-dia/README.en.md) and in
-[Portuguese](cuidado-em-dia/README.md). It answers, in Brazilian Portuguese, the replies to a cervical screening reminder.
-
-## Observability
-
-When Langfuse is enabled, the system tracks:
-- LLM calls and token usage
-- Agent performance metrics
-- Error rates and patterns
-- Response times
-
-Access your Langfuse dashboard to monitor AI operations.
-
-## Security
-
-- Environment-based configuration (no hardcoded secrets)
-- CORS middleware with configurable origins
-- Trusted host middleware for production
-- Input validation with Pydantic
-- Secure error handling (no sensitive data in responses)
-
-## License
-
-MIT
-
-## Support
-
-For issues and questions:
-- GitHub Issues: [repository-url]/issues
-- Documentation: See `docs/` directory
-
----
-
-Built with ❤️ using [Agno Framework](https://github.com/agno-agi/agno)
+MIT, em / in [`LICENSE`](LICENSE).
