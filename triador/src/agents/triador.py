@@ -5,7 +5,8 @@ from typing import Any, Literal
 from loguru import logger
 from pydantic import BaseModel, Field
 
-from src.core import BaseAgent, AgentConfig, ValidationError
+from src.config import get_settings
+from src.core import AgentConfig, BaseAgent, ValidationError
 
 
 class TriageResult(BaseModel):
@@ -88,12 +89,14 @@ You must respond with valid JSON following this exact structure:
         if config is None:
             config = AgentConfig(
                 name="Triador",
-                model="llama-3.3-70b-versatile",
+                model=get_settings().groq_model,
                 temperature=0.1,
                 max_tokens=2000,
-                system_prompt=self.SYSTEM_PROMPT,
                 enable_observability=True
             )
+        # The format of the answer is in the instructions, so the model never goes without them
+        if not config.system_prompt:
+            config = config.model_copy(update={"system_prompt": self.SYSTEM_PROMPT})
         super().__init__(config)
 
     def _build_triage_prompt(self, input_data: dict[str, Any]) -> str:
@@ -161,7 +164,7 @@ You must respond with valid JSON following this exact structure:
         Raises:
             ValidationError: If input validation fails
         """
-        logger.info(f"Starting triage assessment for case")
+        logger.info("Starting triage assessment for case")
 
         # Validate input
         if "symptoms" not in input_data or not input_data["symptoms"]:
@@ -211,7 +214,7 @@ You must respond with valid JSON following this exact structure:
             raise ValidationError(
                 "Invalid response format from triage assessment",
                 details={"error": str(e), "response": response}
-            )
+            ) from e
         except Exception as e:
             logger.error(f"Triage assessment failed: {e}")
             raise
