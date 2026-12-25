@@ -1,0 +1,13 @@
+# The key of Groq and everything the program writes while it runs
+.env
+.data/
+logs/
+
+# Python
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
