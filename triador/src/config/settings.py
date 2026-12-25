@@ -1,7 +1,6 @@
 """Application settings and configuration management."""
 from functools import lru_cache
 from pathlib import Path
-from typing import Optional
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -35,7 +34,7 @@ class Settings(BaseSettings):
 
     # Groq Configuration
     groq_api_key: str = Field(default="", description="Groq API key for LLM access")
-    groq_model: str = Field(default="llama-3.3-70b-versatile", description="Default Groq model")
+    groq_model: str = Field(default="openai/gpt-oss-120b", description="Default Groq model")
     groq_temperature: float = Field(default=0.1, ge=0.0, le=2.0)
     groq_max_tokens: int = Field(default=8000, ge=1)
 
@@ -54,7 +53,7 @@ class Settings(BaseSettings):
 
     # OCR Configuration
     ocr_engine: str = Field(default="pymupdf", description="Primary OCR engine: pymupdf or tesseract")
-    tesseract_cmd: Optional[str] = Field(default=None, description="Path to tesseract executable")
+    tesseract_cmd: str | None = Field(default=None, description="Path to tesseract executable")
     ocr_languages: str = Field(default="eng+por", description="Tesseract language codes")
 
     # File Upload
@@ -81,7 +80,7 @@ class Settings(BaseSettings):
         """Validate Groq API key is provided in production."""
         if not v:
             import warnings
-            warnings.warn("GROQ_API_KEY not set. LLM features will not work.")
+            warnings.warn("GROQ_API_KEY not set. LLM features will not work.", stacklevel=2)
         return v
 
     @property
