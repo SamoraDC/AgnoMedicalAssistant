@@ -1,7 +1,7 @@
 """Core module for base classes and utilities."""
 from .base_agent import BaseAgent, AgentConfig
 from .exceptions import (
-    AgnoMedicalError,
+    TriadorError,
     ConfigurationError,
     LLMError,
     OCRError,
@@ -12,7 +12,7 @@ from .exceptions import (
 __all__ = [
     "BaseAgent",
     "AgentConfig",
-    "AgnoMedicalError",
+    "TriadorError",
     "ConfigurationError",
     "LLMError",
     "OCRError",
