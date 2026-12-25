@@ -6,10 +6,10 @@ Provides in-memory message queue and REST endpoints for agent communication
 
 import asyncio
 import uuid
-from typing import Dict, List, Optional, Any
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
+from typing import Any
 
 
 class MessageStatus(Enum):
@@ -25,12 +25,12 @@ class ACPMessage:
     id: str
     from_agent: str
     to_agent: str
-    content: Dict[str, Any]
+    content: dict[str, Any]
     message_type: str  # "request", "response", "debate", "evidence"
     status: MessageStatus = MessageStatus.PENDING
     created_at: float = field(default_factory=lambda: datetime.now().timestamp())
-    delivered_at: Optional[float] = None
-    thread_id: Optional[str] = None
+    delivered_at: float | None = None
+    thread_id: str | None = None
 
 
 class MockACPServer:
@@ -52,9 +52,9 @@ class MockACPServer:
             port: Server port (for compatibility, not actually used)
         """
         self.port = port
-        self.messages: Dict[str, ACPMessage] = {}
-        self.agent_queues: Dict[str, List[str]] = {}
-        self.threads: Dict[str, List[str]] = {}
+        self.messages: dict[str, ACPMessage] = {}
+        self.agent_queues: dict[str, list[str]] = {}
+        self.threads: dict[str, list[str]] = {}
         self.running = False
 
     def start(self):
@@ -69,9 +69,9 @@ class MockACPServer:
         self,
         from_agent: str,
         to_agent: str,
-        content: Dict[str, Any],
+        content: dict[str, Any],
         message_type: str = "request",
-        thread_id: Optional[str] = None
+        thread_id: str | None = None
     ) -> str:
         """
         Send message from one agent to another
@@ -122,7 +122,7 @@ class MockACPServer:
         self,
         agent_id: str,
         mark_read: bool = True
-    ) -> List[ACPMessage]:
+    ) -> list[ACPMessage]:
         """
         Receive messages for an agent
 
@@ -147,7 +147,7 @@ class MockACPServer:
     async def start_debate(
         self,
         initiator: str,
-        participants: List[str],
+        participants: list[str],
         topic: str,
         initial_statement: str
     ) -> str:
@@ -186,7 +186,7 @@ class MockACPServer:
         self,
         thread_id: str,
         agent_id: str,
-        evidence: Dict[str, Any],
+        evidence: dict[str, Any],
         position: str
     ) -> str:
         """
@@ -229,7 +229,7 @@ class MockACPServer:
 
         return message_ids[0] if message_ids else ""
 
-    def get_thread_messages(self, thread_id: str) -> List[ACPMessage]:
+    def get_thread_messages(self, thread_id: str) -> list[ACPMessage]:
         """Get all messages in a thread/debate"""
         if thread_id not in self.threads:
             return []
@@ -237,7 +237,7 @@ class MockACPServer:
         message_ids = self.threads[thread_id]
         return [self.messages[mid] for mid in message_ids if mid in self.messages]
 
-    def get_debate_summary(self, thread_id: str) -> Dict[str, Any]:
+    def get_debate_summary(self, thread_id: str) -> dict[str, Any]:
         """Get summary of debate progression"""
         messages = self.get_thread_messages(thread_id)
 
@@ -264,7 +264,7 @@ class MockACPServer:
             "duration": messages[-1].created_at - messages[0].created_at if len(messages) > 1 else 0
         }
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         """Get server statistics"""
         total_messages = len(self.messages)
         delivered = sum(1 for m in self.messages.values() if m.status == MessageStatus.DELIVERED)
