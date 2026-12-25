@@ -1,5 +1,6 @@
 """Basic triage agent usage example."""
 import asyncio
+
 from src.agents import TriadorAgent
 from src.core import AgentConfig
 
@@ -9,7 +10,7 @@ async def main():
     # Initialize agent
     config = AgentConfig(
         name="Triador",
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-120b",
         temperature=0.1,
         enable_observability=False  # Set to True if you have Langfuse configured
     )
@@ -34,12 +35,12 @@ async def main():
         print(f"\nUrgency Level: {triage['urgency_level'].upper()}")
         print(f"Confidence: {triage['confidence_score']:.2f}")
         print(f"\nReasoning:\n{triage['reasoning']}")
-        print(f"\nRecommended Actions:")
+        print("\nRecommended Actions:")
         for action in triage['recommended_actions']:
             print(f"  - {action}")
 
         if triage['red_flags']:
-            print(f"\nRED FLAGS:")
+            print("\nRED FLAGS:")
             for flag in triage['red_flags']:
                 print(f"  ⚠️  {flag}")
 
@@ -60,7 +61,7 @@ async def main():
         triage = result['triage_result']
         print(f"\nUrgency Level: {triage['urgency_level'].upper()}")
         print(f"Confidence: {triage['confidence_score']:.2f}")
-        print(f"\nRecommended Actions:")
+        print("\nRecommended Actions:")
         for action in triage['recommended_actions']:
             print(f"  - {action}")
 
