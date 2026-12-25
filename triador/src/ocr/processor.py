@@ -30,7 +30,7 @@ class OCRProcessor:
     - Multi-page support
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize OCR processor."""
         self.settings = get_settings()
         self._setup_tesseract()
@@ -60,26 +60,19 @@ class OCRProcessor:
         try:
             logger.info(f"Extracting text with PyMuPDF from {file_path.name}")
 
-            doc = fitz.open(file_path)
-            text_parts = []
-
-            for page_num in range(len(doc)):
-                page = doc[page_num]
-                text = page.get_text()
-                text_parts.append(f"--- Page {page_num + 1} ---\n{text}")
-
-            full_text = "\n\n".join(text_parts)
+            with fitz.open(file_path) as doc:
+                pages = [page.get_text() for page in doc]
 
             # Check if text was extracted
-            if not full_text.strip():
+            if not any(text.strip() for text in pages):
                 logger.warning("No text extracted with PyMuPDF, may need Tesseract")
                 raise OCRError("No text content found in PDF")
 
-            doc.close()
-
             return OCRResult(
-                text=full_text,
-                page_count=len(doc),
+                text="\n\n".join(
+                    f"--- Page {number} ---\n{text}" for number, text in enumerate(pages, start=1)
+                ),
+                page_count=len(pages),
                 method="pymupdf",
                 metadata={"file_name": file_path.name}
             )
@@ -87,9 +80,9 @@ class OCRProcessor:
         except Exception as e:
             logger.error(f"PyMuPDF extraction failed: {e}")
             raise OCRError(
-                f"Failed to extract text with PyMuPDF",
+                "Failed to extract text with PyMuPDF",
                 details={"error": str(e), "file": str(file_path)}
-            )
+            ) from e
 
     def _extract_with_tesseract(self, file_path: Path) -> OCRResult:
         """Extract text using Tesseract OCR (for scanned documents).
@@ -105,8 +98,8 @@ class OCRProcessor:
         """
         try:
             import pytesseract
-            from PIL import Image
             from pdf2image import convert_from_path
+            from PIL import Image
 
             logger.info(f"Extracting text with Tesseract from {file_path.name}")
 
@@ -127,8 +120,8 @@ class OCRProcessor:
                     output_type=pytesseract.Output.DICT
                 )
 
-                # Calculate page confidence
-                confidences = [int(conf) for conf in ocr_data['conf'] if conf != '-1']
+                # Calculate page confidence. Tesseract marks with -1 the blocks that hold no word
+                confidences = [float(conf) for conf in ocr_data['conf'] if float(conf) >= 0]
                 page_confidence = sum(confidences) / len(confidences) if confidences else 0
                 total_confidence += page_confidence
 
@@ -158,13 +151,13 @@ class OCRProcessor:
             raise OCRError(
                 "Tesseract OCR not available - install pytesseract and pdf2image",
                 details={"error": str(e)}
-            )
+            ) from e
         except Exception as e:
             logger.error(f"Tesseract extraction failed: {e}")
             raise OCRError(
-                f"Failed to extract text with Tesseract",
+                "Failed to extract text with Tesseract",
                 details={"error": str(e), "file": str(file_path)}
-            )
+            ) from e
 
     def process(
         self,
@@ -216,9 +209,9 @@ class OCRProcessor:
         except Exception as e:
             logger.error(f"OCR processing failed: {e}")
             raise OCRError(
-                f"Failed to process document",
+                "Failed to process document",
                 details={"error": str(e), "file": str(file_path)}
-            )
+            ) from e
 
     async def process_async(
         self,
