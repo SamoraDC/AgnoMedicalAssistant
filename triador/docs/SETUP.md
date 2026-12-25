@@ -66,12 +66,12 @@ LANGFUSE_ENABLED=true
 
 **Ubuntu/Debian**:
 ```bash
-sudo apt-get install tesseract-ocr tesseract-ocr-por
+sudo apt-get install tesseract-ocr tesseract-ocr-por poppler-utils
 ```
 
 **macOS**:
 ```bash
-brew install tesseract tesseract-lang
+brew install tesseract tesseract-lang poppler
 ```
 
 **Windows**:
@@ -88,7 +88,7 @@ uv run pytest
 uv run uvicorn src.api.app:app --reload
 
 # Try example scripts
-uv run python examples/basic_triage.py
+uv run python -m examples.basic_triage
 ```
 
 ## Directory Setup
@@ -128,8 +128,8 @@ uv sync --reinstall
 ## Development Setup
 
 ```bash
-# Install development dependencies
-uv sync --extra dev
+# Install everything, development tools included
+uv sync
 
 # Setup pre-commit hooks (optional)
 uv run pre-commit install
@@ -145,11 +145,11 @@ uv run mypy src/
 1. Read [Usage Examples](../README.md#usage-examples)
 2. Try the [example scripts](../examples/)
 3. Check [API Documentation](http://localhost:8000/api/docs) after starting server
-4. Review [Architecture Documentation](ARCHITECTURE.md)
+4. Review [Architecture Documentation](architecture.md)
 
 ## Support
 
 For issues:
 - Check [Common Issues](#common-issues)
-- Review [GitHub Issues](repository-url/issues)
+- Review [GitHub Issues](https://github.com/SamoraDC/CuidadoEmDia/issues)
 - Check UV documentation: [docs.astral.sh/uv](https://docs.astral.sh/uv/)
