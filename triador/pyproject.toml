@@ -1,5 +1,5 @@
 [project]
-name = "agno-medical-assistant"
+name = "triador"
 version = "0.1.0"
 description = "AI Medical Assistant System with Triage, RAG, and OCR capabilities"
 authors = [
