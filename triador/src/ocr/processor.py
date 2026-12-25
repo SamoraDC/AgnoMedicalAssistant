@@ -2,7 +2,7 @@
 from pathlib import Path
 from typing import Literal
 
-import fitz  # PyMuPDF
+import pymupdf
 from loguru import logger
 from pydantic import BaseModel, Field
 
@@ -60,7 +60,7 @@ class OCRProcessor:
         try:
             logger.info(f"Extracting text with PyMuPDF from {file_path.name}")
 
-            with fitz.open(file_path) as doc:
+            with pymupdf.open(file_path) as doc:
                 pages = [page.get_text() for page in doc]
 
             # Check if text was extracted
