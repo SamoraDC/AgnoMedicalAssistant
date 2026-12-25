@@ -57,6 +57,11 @@ A terceira é que a dúvida termina em gente. Se o modelo falha, se a conversa n
 São seis papéis. O desenho mostra o que cabe a cada um e os arquivos onde ele mora. Os traços pontilhados são a revisão de enfermagem, que ainda não aconteceu.
 
 ```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 240
+---
 flowchart LR
     raiz["Cuidado em Dia"]
     raiz --> portao["PORTÃO<br/>lê tudo primeiro e ouve<br/>o perigo, só com regras"]
@@ -84,6 +89,11 @@ Repare que o modelo é um papel entre seis, e não é o primeiro a ler. Os três
 A ordem das conferências é o desenho do sistema, e está toda em `service.py`.
 
 ```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 240
+---
 flowchart TB
     chega(["Chega uma mensagem"]) --> ouviu{"O portão ouviu<br/>alguma coisa?"}
     ouviu -->|"perigo, caso especial<br/>ou pedido de pessoa"| chamado["Abre um chamado e envia<br/>o texto da situação"]
@@ -140,6 +150,11 @@ De qualquer fase, um perigo leva para a equipe e um pedido para parar encerra a 
 Ninguém escreve "apresento sangramento após a relação". Escreve "to sangrano mto dps da relaçao". A primeira versão deste projeto procurava dez padrões bem escritos e deixava passar três em cada quatro perigos. O portão de hoje lê em quatro passos.
 
 ```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 240
+---
 flowchart TB
     digitada["to sangrano mto<br/>dps da relaçao"] --> leitura["1. Lê o que foi digitado<br/>estou sangrando muito<br/>depois da relacao"]
     leitura --> tira["2. Tira o que só parece<br/>perigo, como em<br/>morrendo de vergonha"]
@@ -235,6 +250,11 @@ O servidor guarda até 300 conversas e aceita 4.000 caracteres por mensagem. Dep
 A pergunta era simples de dizer. Quanto do perigo dá para ouvir só com regras, e quanto sobra para o modelo? A dificuldade é que um léxico sempre vai bem nas mensagens com que foi escrito. O número que interessa é o da primeira vez em que ele lê mensagens que ninguém usou para escrevê-lo, e a pesquisa inteira foi montada para proteger essa primeira vez.
 
 ```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 240
+---
 flowchart TB
     pergunta(["Quanto do perigo dá para<br/>ouvir só com regras?"]) --> estudo["ESTUDO<br/>750 mensagens com rótulo,<br/>e o léxico nasce delas"]
     estudo --> ensaio["ENSAIO<br/>300 mensagens novas,<br/>que mostram o que falta"]
