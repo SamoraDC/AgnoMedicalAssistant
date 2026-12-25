@@ -1,10 +1,10 @@
 """DuckDB vector store implementation for embeddings."""
 import json
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
 import duckdb
-import numpy as np
 from loguru import logger
 from sentence_transformers import SentenceTransformer
 
@@ -44,9 +44,11 @@ class DuckDBVectorStore:
         """Create database schema for vector storage."""
         logger.info("Initializing DuckDB vector store schema")
 
+        # DuckDB does not number a primary key by itself, so the numbers come from a sequence
+        self.conn.execute("CREATE SEQUENCE IF NOT EXISTS documents_id")
         self.conn.execute("""
             CREATE TABLE IF NOT EXISTS documents (
-                id INTEGER PRIMARY KEY,
+                id INTEGER PRIMARY KEY DEFAULT nextval('documents_id'),
                 doc_id VARCHAR,
                 content TEXT,
                 metadata VARCHAR,
@@ -67,7 +69,7 @@ class DuckDBVectorStore:
         self,
         texts: list[str],
         metadatas: list[dict[str, Any]] | None = None,
-        doc_ids: list[str] | None = None
+        doc_ids: Sequence[str | None] | None = None
     ) -> list[int]:
         """Add documents to vector store with embeddings.
 
@@ -95,8 +97,8 @@ class DuckDBVectorStore:
 
             # Insert into database
             inserted_ids = []
-            for i, (text, metadata, doc_id, embedding) in enumerate(
-                zip(texts, metadatas, doc_ids, embeddings)
+            for text, metadata, doc_id, embedding in zip(
+                texts, metadatas, doc_ids, embeddings, strict=True
             ):
                 result = self.conn.execute("""
                     INSERT INTO documents (doc_id, content, metadata, embedding)
@@ -104,7 +106,7 @@ class DuckDBVectorStore:
                     RETURNING id
                 """, (doc_id, text, json.dumps(metadata), embedding.tolist()))
 
-                inserted_ids.append(result.fetchone()[0])
+                inserted_ids.append(result.fetchall()[0][0])
 
             self.conn.commit()
             logger.info(f"Successfully added {len(inserted_ids)} documents")
@@ -115,7 +117,7 @@ class DuckDBVectorStore:
             raise RAGError(
                 "Failed to add documents to vector store",
                 details={"error": str(e)}
-            )
+            ) from e
 
     def similarity_search(
         self,
@@ -189,7 +191,7 @@ class DuckDBVectorStore:
             raise RAGError(
                 "Failed to perform similarity search",
                 details={"error": str(e), "query": query}
-            )
+            ) from e
 
     def delete_documents(self, doc_ids: list[str]) -> int:
         """Delete documents by ID.
@@ -217,12 +219,11 @@ class DuckDBVectorStore:
             raise RAGError(
                 "Failed to delete documents",
                 details={"error": str(e)}
-            )
+            ) from e
 
     def get_document_count(self) -> int:
         """Get total number of documents in store."""
-        result = self.conn.execute("SELECT COUNT(*) FROM documents").fetchone()
-        return result[0]
+        return int(self.conn.execute("SELECT COUNT(*) FROM documents").fetchall()[0][0])
 
     def close(self) -> None:
         """Close database connection."""
