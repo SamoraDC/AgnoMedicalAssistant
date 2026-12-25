@@ -85,7 +85,7 @@ def create_app() -> FastAPI:
         """Handle request validation errors."""
         logger.warning(f"Validation error: {exc.errors()}")
         return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,  # The name of this constant changes between versions of Starlette
             content={
                 "error": "ValidationError",
                 "message": "Invalid request data",
