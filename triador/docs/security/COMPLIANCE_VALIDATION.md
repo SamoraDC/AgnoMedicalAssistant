@@ -7,7 +7,7 @@
 
 ## Executive Summary
 
-This document provides a comprehensive validation of the AgnoMedicalAssistant system against HIPAA (Health Insurance Portability and Accountability Act) and LGPD (Lei Geral de Proteção de Dados) requirements.
+This document provides a comprehensive validation of the Triador system against HIPAA (Health Insurance Portability and Accountability Act) and LGPD (Lei Geral de Proteção de Dados) requirements.
 
 **Current Status: 🔴 NON-COMPLIANT**
 
