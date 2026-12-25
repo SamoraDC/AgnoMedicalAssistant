@@ -1,158 +1,198 @@
-"""
-Unit tests for Triador (Triage) Agent
+"""The triage agent, with a stand-in for Groq where the network would be."""
 
-Tests:
-- Case classification and specialty routing
-- OCR quality assessment
-- Case prioritization
-- Multi-specialty detection
-"""
+import json
+from types import SimpleNamespace
+from unittest.mock import create_autospec
 
+import langfuse
+import pydantic
 import pytest
-from unittest.mock import Mock, patch, AsyncMock
+
+from src.agents import TriadorAgent
+from src.config import get_settings
+from src.core import AgentConfig, LLMError, ValidationError
+
+TRIAGE = {
+    "urgency_level": "emergency",
+    "reasoning": "Chest pain that spreads to the arm can be a heart attack.",
+    "symptoms_identified": ["chest pain", "shortness of breath"],
+    "red_flags": ["pain spreading to the left arm"],
+    "recommended_actions": ["call an ambulance now"],
+    "confidence_score": 0.92,
+    "requires_specialist": True,
+    "specialist_type": "cardiology",
+}
 
 
-@pytest.mark.unit
-@pytest.mark.asyncio
-class TestTriadorAgent:
-    """Test suite for Triador Agent"""
+class FakeGroq:
+    """Hands out ready replies in the shape of the real client and keeps what it was asked."""
 
-    async def test_classify_cardiology_case(self, cardiology_case_data, mock_groq_client):
-        """Test correct classification of cardiology case"""
-        # TODO: Implement once TriadorAgent exists
-        # triador = TriadorAgent(groq_client=mock_groq_client)
-        # result = await triador.classify_case(cardiology_case_data)
-        #
-        # assert "cardiology" in result["specialties"]
-        # assert result["confidence"] > 0.8
-        # assert result["urgency"] == "high"
-        pass
+    def __init__(self):
+        self.replies = []
+        self.calls = []
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
 
-    async def test_classify_multi_specialty_case(self, multi_specialty_case_data, mock_groq_client):
-        """Test detection of cases requiring multiple specialists"""
-        # TODO: Implement once TriadorAgent exists
-        # triador = TriadorAgent(groq_client=mock_groq_client)
-        # result = await triador.classify_case(multi_specialty_case_data)
-        #
-        # assert len(result["specialties"]) >= 2
-        # assert "endocrinology" in result["specialties"]
-        # assert result["requires_coordination"] is True
-        pass
-
-    async def test_ocr_quality_assessment_high_quality(self, sample_medical_document, mock_groq_client):
-        """Test OCR quality assessment for high-quality document"""
-        # TODO: Implement once OCR pipeline exists
-        # triador = TriadorAgent(groq_client=mock_groq_client)
-        # quality_score = await triador.assess_ocr_quality(sample_medical_document)
-        #
-        # assert quality_score > 0.9
-        # assert not triador.requires_fallback(quality_score)
-        pass
-
-    async def test_ocr_fallback_trigger(self, mock_groq_client):
-        """Test that poor OCR quality triggers fallback mechanism"""
-        # TODO: Implement once OCR pipeline exists
-        # triador = TriadorAgent(groq_client=mock_groq_client)
-        #
-        # # Simulate poor quality document
-        # low_quality_doc = "path/to/low_quality_scan.pdf"
-        # quality_score = await triador.assess_ocr_quality(low_quality_doc)
-        #
-        # assert quality_score < 0.7
-        # assert triador.requires_fallback(quality_score)
-        pass
-
-    async def test_case_prioritization_critical(self, cardiology_case_data, mock_groq_client):
-        """Test critical case receives highest priority"""
-        # TODO: Implement once TriadorAgent exists
-        # Modify case to be critical
-        # cardiology_case_data["lab_results"]["troponin"] = 5.0  # Very high
-        # cardiology_case_data["vital_signs"]["oxygen_saturation"] = 88  # Low
-        #
-        # triador = TriadorAgent(groq_client=mock_groq_client)
-        # result = await triador.prioritize_case(cardiology_case_data)
-        #
-        # assert result["urgency"] == "critical"
-        # assert result["escalate_immediately"] is True
-        pass
-
-    async def test_case_prioritization_routine(self, mock_groq_client):
-        """Test routine case receives appropriate priority"""
-        # TODO: Implement once TriadorAgent exists
-        # routine_case = {
-        #     "chief_complaint": "Annual physical",
-        #     "lab_results": {"glucose": 95, "cholesterol": 180}
-        # }
-        #
-        # triador = TriadorAgent(groq_client=mock_groq_client)
-        # result = await triador.prioritize_case(routine_case)
-        #
-        # assert result["urgency"] == "routine"
-        # assert result["escalate_immediately"] is False
-        pass
-
-    async def test_confidence_scoring(self, cardiology_case_data, mock_groq_client):
-        """Test confidence score calculation"""
-        # TODO: Implement once TriadorAgent exists
-        # triador = TriadorAgent(groq_client=mock_groq_client)
-        # result = await triador.classify_case(cardiology_case_data)
-        #
-        # assert 0.0 <= result["confidence"] <= 1.0
-        # assert isinstance(result["confidence"], float)
-        pass
-
-    async def test_response_time_within_threshold(self, cardiology_case_data, mock_groq_client, assert_latency):
-        """Test that triador responds within 500ms threshold"""
-        # TODO: Implement once TriadorAgent exists
-        # import time
-        #
-        # triador = TriadorAgent(groq_client=mock_groq_client)
-        # start = time.time()
-        # await triador.classify_case(cardiology_case_data)
-        # duration_ms = (time.time() - start) * 1000
-        #
-        # assert_latency(duration_ms, 500, "Triador classification")
-        pass
-
-    async def test_handles_missing_data_gracefully(self, mock_groq_client):
-        """Test handling of incomplete case data"""
-        # TODO: Implement once TriadorAgent exists
-        # incomplete_case = {"chief_complaint": "Chest pain"}  # Missing lab results
-        #
-        # triador = TriadorAgent(groq_client=mock_groq_client)
-        # result = await triador.classify_case(incomplete_case)
-        #
-        # assert result["confidence"] < 0.5  # Lower confidence due to missing data
-        # assert "missing_data" in result["warnings"]
-        pass
-
-    async def test_specialist_routing_logic(self, cardiology_case_data, mock_groq_client):
-        """Test correct specialist agent routing"""
-        # TODO: Implement once TriadorAgent exists
-        # triador = TriadorAgent(groq_client=mock_groq_client)
-        # result = await triador.classify_case(cardiology_case_data)
-        #
-        # specialists = result["route_to_specialists"]
-        # assert "CardiologyAgent" in specialists
-        # assert result["coordination_required"] is False  # Single specialty
-        pass
+    def create(self, **request):
+        self.calls.append(request)
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        usage = SimpleNamespace(prompt_tokens=120, completion_tokens=80, total_tokens=200)
+        message = SimpleNamespace(content=reply)
+        return SimpleNamespace(choices=[SimpleNamespace(message=message)], usage=usage)
 
 
-@pytest.mark.unit
-class TestTriadorUtilities:
-    """Test utility functions of Triador agent"""
+@pytest.fixture
+def groq(monkeypatch):
+    client = FakeGroq()
+    monkeypatch.setattr("groq.Groq", lambda api_key: client)
+    return client
 
-    def test_extract_vital_signs(self):
-        """Test extraction of vital signs from case data"""
-        # TODO: Implement utility function tests
-        pass
 
-    def test_calculate_risk_score(self):
-        """Test risk score calculation"""
-        # TODO: Implement utility function tests
-        pass
+@pytest.fixture
+def no_waiting(monkeypatch):
+    """The agent waits some seconds between attempts. The tests do not."""
 
-    def test_detect_red_flags(self):
-        """Test automatic red flag detection"""
-        # TODO: Implement utility function tests
-        pass
+    async def skip(seconds):
+        return None
+
+    monkeypatch.setattr(TriadorAgent._call_llm.retry, "sleep", skip)
+
+
+async def test_the_answer_becomes_a_structured_triage(groq):
+    groq.replies = [json.dumps(TRIAGE)]
+
+    result = await TriadorAgent().process({"symptoms": "severe chest pain", "age": 55})
+
+    assert result["success"] is True
+    assert result["triage_result"] == TRIAGE
+    assert result["input_summary"] == {"symptoms": "severe chest pain", "age": 55, "duration": None}
+
+
+@pytest.mark.parametrize("wrapper", ["```json\n{}\n```", "```\n{}\n```", "\n  {}  \n"])
+async def test_reads_the_answer_inside_a_code_block(groq, wrapper):
+    groq.replies = [wrapper.replace("{}", json.dumps(TRIAGE))]
+
+    result = await TriadorAgent().process({"symptoms": "severe chest pain"})
+
+    assert result["triage_result"]["urgency_level"] == "emergency"
+
+
+async def test_the_model_reads_what_the_patient_told(groq):
+    groq.replies = [json.dumps(TRIAGE)]
+    case = {
+        "symptoms": "severe chest pain",
+        "age": 55,
+        "gender": "male",
+        "medical_history": "hypertension",
+        "symptom_duration": "30 minutes",
+        "severity_rating": 9,
+    }
+
+    await TriadorAgent().process(case)
+
+    system, user = groq.calls[0]["messages"]
+    assert system["role"] == "system" and "triage" in system["content"]
+    assert user["role"] == "user"
+    for told in case.values():
+        assert str(told) in user["content"]
+
+
+@pytest.mark.parametrize("own", ["", "Answer only with the JSON."])
+async def test_the_model_always_gets_instructions(groq, own):
+    """The example of the README gives only a name and a model, and the format is in the instructions."""
+    groq.replies = [json.dumps(TRIAGE)]
+    config = AgentConfig(name="Triador", model="some-model", system_prompt=own)
+
+    await TriadorAgent(config).process({"symptoms": "mild headache"})
+
+    expected = own or TriadorAgent.SYSTEM_PROMPT
+    assert groq.calls[0]["messages"][0] == {"role": "system", "content": expected}
+
+
+async def test_what_was_not_told_stays_out_of_the_prompt(groq):
+    groq.replies = [json.dumps(TRIAGE)]
+
+    await TriadorAgent().process({"symptoms": "mild headache"})
+
+    prompt = groq.calls[0]["messages"][1]["content"]
+    assert "None" not in prompt
+    for line in ("Age:", "Gender:", "Medical History:", "Symptom Duration:", "Severity"):
+        assert line not in prompt
+
+
+@pytest.mark.parametrize("case", [{}, {"symptoms": ""}, {"age": 55}])
+async def test_without_symptoms_the_model_is_not_called(groq, case):
+    with pytest.raises(ValidationError, match="symptoms"):
+        await TriadorAgent().process(case)
+
+    assert groq.calls == []
+
+
+async def test_an_answer_that_is_not_json_is_refused(groq):
+    groq.replies = ["I think this is urgent."]
+
+    with pytest.raises(ValidationError, match="Invalid response format"):
+        await TriadorAgent().process({"symptoms": "severe chest pain"})
+
+
+@pytest.mark.parametrize("wrong", [{"urgency_level": "maybe"}, {"confidence_score": 1.7}])
+async def test_an_answer_outside_the_format_is_refused(groq, wrong):
+    groq.replies = [json.dumps(TRIAGE | wrong)]
+
+    with pytest.raises(pydantic.ValidationError):
+        await TriadorAgent().process({"symptoms": "severe chest pain"})
+
+
+async def test_tries_again_when_groq_fails(groq, no_waiting):
+    groq.replies = [ConnectionError("first"), ConnectionError("second"), json.dumps(TRIAGE)]
+
+    result = await TriadorAgent().process({"symptoms": "severe chest pain"})
+
+    assert result["success"] is True
+    assert len(groq.calls) == 3
+
+
+async def test_gives_up_after_three_failures(groq, no_waiting):
+    groq.replies = [ConnectionError("down")] * 5
+
+    with pytest.raises(LLMError) as failure:
+        await TriadorAgent().process({"symptoms": "severe chest pain"})
+
+    assert failure.value.details == {"error": "down"}
+    assert len(groq.calls) == 3
+
+
+async def test_the_model_comes_from_the_settings(groq, monkeypatch):
+    monkeypatch.setenv("GROQ_MODEL", "openai/gpt-oss-20b")
+    get_settings.cache_clear()
+    groq.replies = [json.dumps(TRIAGE)]
+
+    await TriadorAgent().process({"symptoms": "severe chest pain"})
+
+    assert groq.calls[0]["model"] == "openai/gpt-oss-20b"
+
+
+async def test_monitoring_records_the_call(groq, monkeypatch):
+    """The stand-ins copy the installed Langfuse, so a function it no longer has fails here too."""
+    client = create_autospec(langfuse.Langfuse, instance=True)
+    record = create_autospec(langfuse.LangfuseGeneration, instance=True)
+    client.start_as_current_observation.return_value.__enter__.return_value = record
+    monkeypatch.setattr("langfuse.Langfuse", lambda **keys: client)
+    monkeypatch.setenv("LANGFUSE_ENABLED", "true")
+    get_settings.cache_clear()
+    groq.replies = [json.dumps(TRIAGE)]
+    config = AgentConfig(name="Triador", model="some-model", enable_observability=True)
+
+    async with TriadorAgent(config) as agent:
+        result = await agent.process({"symptoms": "severe chest pain"})
+
+    assert result["success"] is True
+    opened = client.start_as_current_observation.call_args.kwargs
+    assert opened["as_type"] == "generation"
+    assert opened["model"] == "some-model"
+    assert record.update.call_args.kwargs == {
+        "output": json.dumps(TRIAGE),
+        "usage_details": {"input": 120, "output": 80, "total": 200},
+    }
+    client.flush.assert_called_once_with()
