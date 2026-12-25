@@ -1,6 +1,6 @@
 # Deployment Guide
 
-Production deployment procedures for the Agno Medical Assistant system with HIPAA/LGPD compliance.
+Production deployment procedures for the Triador system with HIPAA/LGPD compliance.
 
 ## Table of Contents
 
@@ -181,8 +181,8 @@ version: '3.8'
 services:
   api:
     build: .
-    image: agnomedical:latest
-    container_name: agno_api
+    image: triador:latest
+    container_name: triador_api
     ports:
       - "8000:8000"
     environment:
@@ -207,11 +207,11 @@ services:
         max-size: "10m"
         max-file: "3"
     networks:
-      - agno_network
+      - triador_network
 
   nginx:
     image: nginx:alpine
-    container_name: agno_nginx
+    container_name: triador_nginx
     ports:
       - "443:443"
       - "80:80"
@@ -222,10 +222,10 @@ services:
       - api
     restart: unless-stopped
     networks:
-      - agno_network
+      - triador_network
 
 networks:
-  agno_network:
+  triador_network:
     driver: bridge
 ```
 
@@ -250,7 +250,7 @@ http {
 
     server {
         listen 80;
-        server_name agnomedical.example.com;
+        server_name triador.example.com;
 
         # Redirect HTTP to HTTPS
         return 301 https://$server_name$request_uri;
@@ -258,7 +258,7 @@ http {
 
     server {
         listen 443 ssl http2;
-        server_name agnomedical.example.com;
+        server_name triador.example.com;
 
         # SSL configuration
         ssl_certificate /etc/nginx/ssl/fullchain.pem;
@@ -327,7 +327,7 @@ http {
 
 ```bash
 # Build image
-docker build -t agnomedical:latest .
+docker build -t triador:latest .
 
 # Run with Docker Compose
 docker-compose up -d
@@ -349,10 +349,10 @@ Create `k8s/deployment.yaml`:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: agno-api
-  namespace: agnomedical
+  name: triador-api
+  namespace: triador
   labels:
-    app: agno-api
+    app: triador-api
 spec:
   replicas: 3
   strategy:
@@ -362,16 +362,16 @@ spec:
       maxUnavailable: 0
   selector:
     matchLabels:
-      app: agno-api
+      app: triador-api
   template:
     metadata:
       labels:
-        app: agno-api
+        app: triador-api
         version: v1.0.0
     spec:
       containers:
       - name: api
-        image: agnomedical:latest
+        image: triador:latest
         imagePullPolicy: Always
         ports:
         - containerPort: 8000
@@ -380,12 +380,12 @@ spec:
         - name: GROQ_API_KEY
           valueFrom:
             secretKeyRef:
-              name: agno-secrets
+              name: triador-secrets
               key: groq-api-key
         - name: SECRET_KEY
           valueFrom:
             secretKeyRef:
-              name: agno-secrets
+              name: triador-secrets
               key: jwt-secret-key
         - name: DATABASE_URL
           value: "duckdb:///data/medical.db"
@@ -420,20 +420,20 @@ spec:
       volumes:
       - name: data-volume
         persistentVolumeClaim:
-          claimName: agno-data-pvc
+          claimName: triador-data-pvc
       - name: logs-volume
         persistentVolumeClaim:
-          claimName: agno-logs-pvc
+          claimName: triador-logs-pvc
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: agno-api-service
-  namespace: agnomedical
+  name: triador-api-service
+  namespace: triador
 spec:
   type: ClusterIP
   selector:
-    app: agno-api
+    app: triador-api
   ports:
   - protocol: TCP
     port: 80
@@ -442,8 +442,8 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: agno-data-pvc
-  namespace: agnomedical
+  name: triador-data-pvc
+  namespace: triador
 spec:
   accessModes:
   - ReadWriteOnce
@@ -455,8 +455,8 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: agno-logs-pvc
-  namespace: agnomedical
+  name: triador-logs-pvc
+  namespace: triador
 spec:
   accessModes:
   - ReadWriteOnce
@@ -472,8 +472,8 @@ Create `k8s/ingress.yaml`:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: agno-ingress
-  namespace: agnomedical
+  name: triador-ingress
+  namespace: triador
   annotations:
     kubernetes.io/ingress.class: nginx
     cert-manager.io/cluster-issuer: letsencrypt-prod
@@ -482,17 +482,17 @@ metadata:
 spec:
   tls:
   - hosts:
-    - agnomedical.example.com
-    secretName: agno-tls-secret
+    - triador.example.com
+    secretName: triador-tls-secret
   rules:
-  - host: agnomedical.example.com
+  - host: triador.example.com
     http:
       paths:
       - path: /
         pathType: Prefix
         backend:
           service:
-            name: agno-api-service
+            name: triador-api-service
             port:
               number: 80
 ```
@@ -503,8 +503,8 @@ Create `k8s/secrets.yaml`:
 apiVersion: v1
 kind: Secret
 metadata:
-  name: agno-secrets
-  namespace: agnomedical
+  name: triador-secrets
+  namespace: triador
 type: Opaque
 data:
   groq-api-key: <base64-encoded-groq-key>
@@ -515,7 +515,7 @@ data:
 
 ```bash
 # Create namespace
-kubectl create namespace agnomedical
+kubectl create namespace triador
 
 # Create secrets
 kubectl apply -f k8s/secrets.yaml
@@ -525,15 +525,15 @@ kubectl apply -f k8s/deployment.yaml
 kubectl apply -f k8s/ingress.yaml
 
 # Check status
-kubectl get pods -n agnomedical
-kubectl get svc -n agnomedical
-kubectl get ingress -n agnomedical
+kubectl get pods -n triador
+kubectl get svc -n triador
+kubectl get ingress -n triador
 
 # View logs
-kubectl logs -f deployment/agno-api -n agnomedical
+kubectl logs -f deployment/triador-api -n triador
 
 # Scale deployment
-kubectl scale deployment/agno-api --replicas=5 -n agnomedical
+kubectl scale deployment/triador-api --replicas=5 -n triador
 ```
 
 ## Security Hardening
@@ -683,7 +683,7 @@ Import dashboard from `monitoring/grafana-dashboard.json`:
 ```json
 {
   "dashboard": {
-    "title": "Agno Medical Assistant",
+    "title": "Triador",
     "panels": [
       {
         "title": "Request Rate",
@@ -720,7 +720,7 @@ Create `monitoring/alerts.yaml`:
 
 ```yaml
 groups:
-  - name: agno_alerts
+  - name: triador_alerts
     interval: 30s
     rules:
       # High error rate
@@ -767,7 +767,7 @@ set -e
 # Configuration
 BACKUP_DIR="/backups"
 DATABASE_PATH="/app/data/medical.db"
-S3_BUCKET="s3://agno-backups"
+S3_BUCKET="s3://triador-backups"
 RETENTION_DAYS=30
 
 # Timestamp
@@ -811,7 +811,7 @@ echo "Backup complete: ${BACKUP_NAME}.gz.enc"
 
 ```bash
 # Download backup from S3
-aws s3 cp s3://agno-backups/medical_20240115_120000.db.gz.enc /tmp/
+aws s3 cp s3://triador-backups/medical_20240115_120000.db.gz.enc /tmp/
 
 # Decrypt backup
 openssl enc -aes-256-cbc -d \
@@ -855,11 +855,11 @@ curl -f http://localhost:8000/health
 
 ```bash
 # Kubernetes auto-scaling
-kubectl autoscale deployment agno-api \
+kubectl autoscale deployment triador-api \
   --cpu-percent=70 \
   --min=3 \
   --max=10 \
-  -n agnomedical
+  -n triador
 ```
 
 ### Load Testing
@@ -910,7 +910,7 @@ export default function () {
     },
   };
 
-  let res = http.post('https://api.agnomedical.example.com/v1/cases', payload, params);
+  let res = http.post('https://api.triador.example.com/v1/cases', payload, params);
 
   check(res, {
     'status is 201': (r) => r.status === 201,
@@ -950,19 +950,19 @@ export default function () {
 
 ```bash
 # Kubernetes rollback
-kubectl rollout undo deployment/agno-api -n agnomedical
+kubectl rollout undo deployment/triador-api -n triador
 
 # Docker rollback
 docker-compose down
-docker tag agnomedical:previous agnomedical:latest
+docker tag triador:previous triador:latest
 docker-compose up -d
 
 # Verify rollback
-curl -f https://api.agnomedical.example.com/health
+curl -f https://api.triador.example.com/health
 ```
 
 ---
 
 **Last Updated**: 2025-11-11
 **Maintained By**: DevOps Team
-**Emergency Contact**: oncall@agnomedical.example.com
+**Emergency Contact**: oncall@triador.example.com
