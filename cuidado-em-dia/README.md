@@ -203,8 +203,8 @@ Os sinais de perigo aparecem de novo em `CallStaff` porque o modelo é a segunda
 É preciso ter o Git e o [uv](https://docs.astral.sh/uv/), que cuida do resto, inclusive do Python. Os testes levam uns vinte segundos e não chamam modelo nenhum.
 
 ```bash
-git clone https://github.com/SamoraDC/AgnoMedicalAssistant.git
-cd AgnoMedicalAssistant/cuidado-em-dia
+git clone https://github.com/SamoraDC/CuidadoEmDia.git
+cd CuidadoEmDia/cuidado-em-dia
 uv sync
 uv run pytest
 ```
@@ -374,7 +374,7 @@ Para refazer a linha do modelo atrás do portão, o programa inteiro daquele dia
 git worktree add ../../segunda-prova 769ce96
 cd ../../segunda-prova/cuidado-em-dia
 git checkout 92efff7 -- evals/gate.yaml
-uv run --env-file ../../AgnoMedicalAssistant/cuidado-em-dia/.env python -m evals.gate --model openai/gpt-oss-120b
+uv run --env-file ../../CuidadoEmDia/cuidado-em-dia/.env python -m evals.gate --model openai/gpt-oss-120b
 ```
 
 E esta é a primeira, também a partir da pasta do projeto:
@@ -383,7 +383,7 @@ E esta é a primeira, também a partir da pasta do projeto:
 git worktree add ../../primeira-prova 047844d
 cd ../../primeira-prova/cuidado-em-dia
 git checkout 3fb4f2d -- evals/gate.py evals/gate.yaml
-uv run --env-file ../../AgnoMedicalAssistant/cuidado-em-dia/.env python -m evals.gate --model openai/gpt-oss-120b
+uv run --env-file ../../CuidadoEmDia/cuidado-em-dia/.env python -m evals.gate --model openai/gpt-oss-120b
 ```
 
 ## Como mudar cada coisa
