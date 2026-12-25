@@ -1,7 +1,7 @@
 # Code Review Guidelines for Medical AI Systems
 **Version:** 1.0
 **Date:** 2025-11-11
-**Applicable To:** AgnoMedicalAssistant Project
+**Applicable To:** Triador Project
 
 ---
 
