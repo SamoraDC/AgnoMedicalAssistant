@@ -1,5 +1,7 @@
 # Triador
 
+> This folder is the plan of a much larger system, written before the code, and most of it was never built. What exists today, and how to run it, is in [the README of the project](../README.md).
+
 A sophisticated multi-agent medical analysis system built with Agno framework, featuring HIPAA/LGPD compliance, real-time multimodal processing, and collaborative AI agents for clinical decision support.
 
 ## Quick Start
