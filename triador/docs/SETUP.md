@@ -29,8 +29,8 @@ powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
 
 ```bash
 # Clone repository
-git clone <repository-url>
-cd AgnoMedicalAssistant
+git clone https://github.com/SamoraDC/CuidadoEmDia.git
+cd CuidadoEmDia/triador
 
 # Create virtual environment and install dependencies
 uv sync
