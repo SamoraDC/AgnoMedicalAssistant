@@ -1,4 +1,5 @@
 """FastAPI application setup with middleware and routes."""
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, status
@@ -13,7 +14,7 @@ from src.core.exceptions import TriadorError
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Application lifespan manager for startup/shutdown events."""
     # Startup
     settings = get_settings()
@@ -65,7 +66,7 @@ def create_app() -> FastAPI:
 
     # Exception Handlers
     @app.exception_handler(TriadorError)
-    async def medical_error_handler(request: Request, exc: TriadorError):
+    async def medical_error_handler(request: Request, exc: TriadorError) -> JSONResponse:
         """Handle custom medical assistant errors."""
         logger.error(f"Medical error: {exc.message} | Details: {exc.details}")
         return JSONResponse(
@@ -78,7 +79,9 @@ def create_app() -> FastAPI:
         )
 
     @app.exception_handler(RequestValidationError)
-    async def validation_error_handler(request: Request, exc: RequestValidationError):
+    async def validation_error_handler(
+        request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
         """Handle request validation errors."""
         logger.warning(f"Validation error: {exc.errors()}")
         return JSONResponse(
@@ -91,7 +94,7 @@ def create_app() -> FastAPI:
         )
 
     @app.exception_handler(Exception)
-    async def general_error_handler(request: Request, exc: Exception):
+    async def general_error_handler(request: Request, exc: Exception) -> JSONResponse:
         """Handle unexpected errors."""
         logger.exception(f"Unexpected error: {exc}")
         return JSONResponse(
@@ -104,7 +107,7 @@ def create_app() -> FastAPI:
 
     # Health check endpoint
     @app.get("/health")
-    async def health_check():
+    async def health_check() -> dict[str, str]:
         """Health check endpoint."""
         return {
             "status": "healthy",
