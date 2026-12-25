@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from loguru import logger
 
 from src.config import get_settings
-from src.core.exceptions import AgnoMedicalError
+from src.core.exceptions import TriadorError
 
 
 @asynccontextmanager
@@ -64,8 +64,8 @@ def create_app() -> FastAPI:
         )
 
     # Exception Handlers
-    @app.exception_handler(AgnoMedicalError)
-    async def medical_error_handler(request: Request, exc: AgnoMedicalError):
+    @app.exception_handler(TriadorError)
+    async def medical_error_handler(request: Request, exc: TriadorError):
         """Handle custom medical assistant errors."""
         logger.error(f"Medical error: {exc.message} | Details: {exc.details}")
         return JSONResponse(
