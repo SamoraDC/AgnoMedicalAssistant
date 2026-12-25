@@ -2,7 +2,7 @@
 
 import shutil
 
-import fitz
+import pymupdf
 import pytest
 
 from src.core import OCRError
@@ -19,7 +19,7 @@ REPORT = ["Laboratory Test Results", "Troponin: 0.5 ng/mL (High)"]
 def digital_pdf(tmp_path):
     """Two pages with real text, the way a laboratory system exports them."""
     path = tmp_path / "digital.pdf"
-    with fitz.open() as document:
+    with pymupdf.open() as document:
         for line in REPORT:
             document.new_page().insert_text((72, 100), line, fontsize=20)
         document.save(path)
@@ -30,7 +30,7 @@ def digital_pdf(tmp_path):
 def scanned_pdf(digital_pdf, tmp_path):
     """The same pages as photographs, with no text inside."""
     path = tmp_path / "scanned.pdf"
-    with fitz.open(digital_pdf) as source, fitz.open() as document:
+    with pymupdf.open(digital_pdf) as source, pymupdf.open() as document:
         for page in source:
             picture = page.get_pixmap(dpi=200)
             document.new_page().insert_image(page.rect, pixmap=picture)
@@ -41,7 +41,7 @@ def scanned_pdf(digital_pdf, tmp_path):
 @pytest.fixture
 def picture(digital_pdf, tmp_path):
     path = tmp_path / "photo.png"
-    with fitz.open(digital_pdf) as source:
+    with pymupdf.open(digital_pdf) as source:
         source[1].get_pixmap(dpi=200).save(path)
     return path
 
@@ -78,7 +78,7 @@ def test_a_picture_goes_to_tesseract(picture):
 @needs_tesseract
 def test_a_blank_page_has_no_text_and_no_confidence(tmp_path):
     path = tmp_path / "blank.pdf"
-    with fitz.open() as document:
+    with pymupdf.open() as document:
         document.new_page()
         document.save(path)
 
