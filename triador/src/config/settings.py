@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     )
 
     # Application
-    app_name: str = "AgnoMedicalAssistant"
+    app_name: str = "Triador"
     app_version: str = "0.1.0"
     debug: bool = False
     environment: str = "development"
