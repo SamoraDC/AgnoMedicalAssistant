@@ -1,11 +1,11 @@
 """Core module for base classes and utilities."""
-from .base_agent import BaseAgent, AgentConfig
+from .base_agent import AgentConfig, BaseAgent
 from .exceptions import (
-    TriadorError,
     ConfigurationError,
     LLMError,
     OCRError,
     RAGError,
+    TriadorError,
     ValidationError,
 )
 
