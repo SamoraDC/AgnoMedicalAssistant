@@ -10,15 +10,12 @@ requires-python = ">=3.11"
 license = {text = "MIT"}
 
 dependencies = [
-    # Core AI Framework
-    "agno>=0.1.0",
-
     # LLM Providers
     "groq>=0.4.0",
     "openai>=1.10.0",
 
     # Observability
-    "langfuse>=2.0.0",
+    "langfuse>=5.0.0",
 
     # Web Framework
     "fastapi>=0.109.0",
@@ -54,20 +51,18 @@ dependencies = [
     "python-multipart>=0.0.6",
 ]
 
-[project.optional-dependencies]
+# "uv sync" installs these too. The code runs from this folder, so nothing is packaged and there is no build system.
+[dependency-groups]
 dev = [
-    "pytest>=7.4.0",
-    "pytest-asyncio>=0.21.0",
+    "pytest>=8.0.0",
+    "pytest-asyncio>=1.0.0",
     "pytest-cov>=4.1.0",
+    "pytest-timeout>=2.2.0",
     "black>=23.12.0",
     "ruff>=0.1.0",
     "mypy>=1.8.0",
     "pre-commit>=3.6.0",
 ]
-
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
 
 [tool.black]
 line-length = 100
@@ -77,13 +72,21 @@ target-version = ["py311"]
 line-length = 100
 target-version = "py311"
 
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "UP"]
+# black breaks the lines of code. What is left are long texts, such as the instructions to the model
+ignore = ["E501"]
+
 [tool.mypy]
 python_version = "3.11"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
+addopts = "-ra --strict-markers"
 asyncio_mode = "auto"
+pythonpath = ["."]
 testpaths = ["tests"]
-pythonpath = ["src"]
+timeout = 60
