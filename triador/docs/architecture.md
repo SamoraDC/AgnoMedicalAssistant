@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Agno Medical Assistant implements a hierarchical multi-agent architecture based on the Mixture of Experts (MoE) pattern. This design prioritizes low latency, multimodal processing, and collaborative reasoning while maintaining HIPAA/LGPD compliance.
+Triador implements a hierarchical multi-agent architecture based on the Mixture of Experts (MoE) pattern. This design prioritizes low latency, multimodal processing, and collaborative reasoning while maintaining HIPAA/LGPD compliance.
 
 ## Architectural Principles
 
