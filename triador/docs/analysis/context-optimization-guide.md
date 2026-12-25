@@ -1,4 +1,4 @@
-# Context Optimization Guide for AgnoMedicalAssistant
+# Context Optimization Guide for Triador
 
 **Analysis Date**: 2025-11-11
 **Agent**: Hive Mind Analyst
