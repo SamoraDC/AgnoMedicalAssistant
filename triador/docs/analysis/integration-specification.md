@@ -1,4 +1,4 @@
-# Integration Specification - AgnoMedicalAssistant
+# Integration Specification - Triador
 
 **Version**: 1.0
 **Date**: 2025-11-11
@@ -9,7 +9,7 @@
 
 ## Document Purpose
 
-This specification details all external service integrations for AgnoMedicalAssistant, including API contracts, authentication, error handling, and monitoring strategies.
+This specification details all external service integrations for Triador, including API contracts, authentication, error handling, and monitoring strategies.
 
 ---
 
@@ -986,7 +986,7 @@ def alert_on_failure(integration_name, error):
 
 ## 8. Conclusion
 
-This specification provides a comprehensive guide to all external integrations for AgnoMedicalAssistant. Each integration is critical for the system's functionality, compliance, and performance.
+This specification provides a comprehensive guide to all external integrations for Triador. Each integration is critical for the system's functionality, compliance, and performance.
 
 **Next Steps**:
 1. Implement integration wrappers for each service
