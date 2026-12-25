@@ -1,4 +1,4 @@
-# Agno Medical Assistant
+# Triador
 
 A sophisticated multi-agent medical analysis system built with Agno framework, featuring HIPAA/LGPD compliance, real-time multimodal processing, and collaborative AI agents for clinical decision support.
 
@@ -15,8 +15,8 @@ A sophisticated multi-agent medical analysis system built with Agno framework, f
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/AgnoMedicalAssistant.git
-cd AgnoMedicalAssistant
+git clone https://github.com/SamoraDC/CuidadoEmDia.git
+cd CuidadoEmDia/triador
 
 # Install UV if not already installed
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -75,7 +75,7 @@ npm run dev
 
 ## System Overview
 
-The Agno Medical Assistant implements a hierarchical multi-agent architecture designed for:
+Triador implements a hierarchical multi-agent architecture designed for:
 
 - **Low-latency medical analysis** using Groq LPU inference
 - **Multimodal data processing** (PDFs, lab results, images, clinical text)
