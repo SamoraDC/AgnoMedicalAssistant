@@ -49,6 +49,11 @@ The third is that doubt ends in people. If the model fails, if the talk goes now
 There are six roles. The drawing shows what belongs to each one and the files where it lives. The dotted lines are the nursing review, which has not happened yet.
 
 ```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 240
+---
 flowchart LR
     root["Cuidado em Dia"]
     root --> gate["GATE<br/>reads all of it first and<br/>hears danger, rules only"]
@@ -76,6 +81,11 @@ Notice that the model is one role out of six, and not the first one to read. The
 The order of the checks is the design of the system, and all of it is in `service.py`.
 
 ```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 240
+---
 flowchart TB
     arrives(["A message arrives"]) --> heard{"Did the gate<br/>hear anything?"}
     heard -->|"danger, special case<br/>or asks for a person"| ticket["Opens a ticket and sends<br/>the text for that case"]
@@ -132,6 +142,11 @@ From any stage, danger leads to the staff and a request to stop closes the conve
 Nobody writes "I present bleeding after intercourse". They write "to sangrano mto dps da relaçao", which is closer to "im bleedin a lot aftr sex". The first version of this project looked for ten well written patterns and let three out of four dangers through. The gate of today reads in four steps.
 
 ```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 240
+---
 flowchart TB
     typed["to sangrano mto<br/>dps da relaçao"] --> reading["1. Reads what was typed<br/>estou sangrando muito<br/>depois da relacao"]
     reading --> removes["2. Takes out what only<br/>sounds like danger, as in<br/>morrendo de vergonha"]
@@ -227,11 +242,16 @@ The server keeps up to 300 conversations and takes 4,000 characters per message.
 The question was easy to ask. How much of the danger can rules alone hear, and how much is left for the model? The difficulty is that a lexicon always does well on the messages it was written with. The number that matters is the one from the first time it reads messages nobody used to write it, and the whole study was set up to protect that first time.
 
 ```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 240
+---
 flowchart TB
     question(["How much of the danger<br/>can rules alone hear?"]) --> study["STUDY<br/>750 labelled messages,<br/>where the lexicon is born"]
     study --> rehearsal["REHEARSAL<br/>300 new messages, which<br/>show what is missing"]
     rehearsal -->|"what got away is corrected"| exam1["FIRST EXAM<br/>200 new messages<br/>97 of 108 dangers<br/>10 false alarms"]
-    exam1 -->|"a used exam becomes study"| attack["ATTACK<br/>sentences where a rule<br/>hides a danger"]
+    exam1 -->|"then it becomes study"| attack["ATTACK<br/>sentences where a rule<br/>hides a danger"]
     attack -->|"what fooled it is corrected"| exam2["SECOND EXAM<br/>200 new messages<br/>97 of 108 dangers<br/>3 false alarms"]
     exam1 -->|"what got away"| net["SECOND NET<br/>whole conversations with<br/>the model, which get to<br/>105 and 107 of 108"]
     exam2 -->|"what got away"| net
