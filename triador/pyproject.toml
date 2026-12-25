@@ -29,7 +29,7 @@ dependencies = [
     "langchain-community>=0.0.10",
 
     # OCR & Document Processing
-    "pymupdf>=1.23.0",
+    "pymupdf>=1.24.3",
     "pytesseract>=0.3.10",
     "pillow>=10.0.0",
     "pdf2image>=1.16.0",
@@ -87,6 +87,7 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers"
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 pythonpath = ["."]
 testpaths = ["tests"]
 timeout = 60
