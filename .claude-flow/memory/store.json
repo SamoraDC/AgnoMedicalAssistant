@@ -1,0 +1,14 @@
+{
+  "entries": {
+    "cmd-1798113767698": {
+      "key": "cmd-1798113767698",
+      "value": "{\"command\":\"mkdir -p /tmp/claude-0/s/866996507669/scratchpad/zip && cd /tmp/claude-0/s/866996507669/scratchpad/zip && ls -la /root/.claude/uploads/dac0aed4-4fe2-5fd3-9de0-2aac589c233c/ && unzip -l \\\"/root/.claude/uploads/dac0aed4-4fe2-5fd3-9de0-2aac589c233c/e81f035e-cuidado-em-dia.zip\\\"\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-24T12:02:47.698Z",
+      "lastAccessed": "2026-12-24T12:02:47.698Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-23T12:02:47.698Z"
+    }
+  },
+  "version": "3.0.0"
+}

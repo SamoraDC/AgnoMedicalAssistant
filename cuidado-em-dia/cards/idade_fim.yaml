@@ -1,0 +1,12 @@
+id: idade_fim
+title: Até que idade fazer o exame
+answer: >-
+  Quem faz o teste de DNA-HPV depois dos 60 anos e recebe resultado negativo pode parar.
+  Quem passou dos 60 e nunca fez esse teste deve fazer.
+not_for: [quem já tratou lesão, quem tem HIV ou baixa imunidade]
+source: Portaria Conjunta SAES/SECTICS nº 13, de 29/07/2025, recomendações 12, 13 e 14
+url: https://www.cofen.gov.br/wp-content/uploads/2025/08/Rastreamento-Cancer-do-Colo-do-Utero.pdf
+checked_on: 2026-12-22
+reviewed_by: null
+# Para quem revisar, a portaria não diz aqui até que idade vai o papanicolau onde o
+# teste novo ainda não chegou.

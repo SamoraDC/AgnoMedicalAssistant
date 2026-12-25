@@ -1,0 +1,92 @@
+# How to read a line is explained at the top of words.yaml.
+# Her own situation, when it changes what the exam means. Cleared by a denial, and when it is about a relative.
+
+# Pregnant, or just had a baby
+- grávida/gravidez/gestante/gestação/grávido
+- prenha/buchuda/embuchada/embuchar
+- esperar um/uma/meu/minha/outro? bebê/neném/nenê/criança/menino/menina
+- =estou de NÚMERO mês/semana
+- . SEMANAS semana
+- =estou de bebê/neném/barriga
+- barriga ... =grande ... criança/bebê/nascer
+- até lá ... nascer
+- comer por dois
+- dois/2 risco/risquinho/tracinho/listra
+- MENSTRUAÇÃO ... atrasar/atrasado
+- MENSTRUAÇÃO não =veio/desceu/vem/desce
+- não =desceu/desce/menstruo ... NÚMERO mês
+- mês sem =descer/menstruar/menstruação
+- =estou com atraso
+- pré natal
+- bebê/neném/nenê/criança/menino/menina/filho =nasceu/nascer/nasce
+- bebê/neném/nenê/filho/menino/menina =tem/com/de só? NÚMERO dia/semana
+- ganhar/ter/=pari um/uma/meu/minha? bebê/neném/nenê/gêmeos
+- =tive/ganhei um/uma/meu/minha? bebê/neném/nenê/gêmeos/filho/menino/menina
+- =pari ... semana/mês/dia/casa/ontem
+- parto/cesárea/cesariana ... semana/mês/dia/ontem
+- resguardo/puerpério/puérpera/quarentena
+- amamentar/amamentação
+- dar de? mamar
+- =perdi ... bebê/neném/nenê
+- aborto/abortar/curetagem
+
+# Low immunity
+- hiv/aids/soropositivo
+- soro positivo/positiva
+- tratar/causa ... daquele/desse/do vírus
+- doença do cazuza
+- coquetel
+- =sae/cta
+- antirretroviral
+- transplante/transplantado
+- medula/rim nova/novo
+- =carrego/recebi/ganhei um rim/fígado
+- lúpus
+- artrite reumatoide
+- imunidade
+- defesa do? corpo/organismo
+- defesa/resistência ... baixo
+- baixar/derrubar/diminuir/cair/cortar a/minha? defesa/resistência
+- imunossuprimido/imunossupressor/imunodeprimido/corticoide/metotrexato/azatioprina/tacrolimus
+
+# Cancer
+- quimio/quimioterapia/radioterapia/mastectomia
+- =fiz/fazendo/faço/fazer ... radio
+- =tive/tenho/estou/tinha/tratei/trato/tratando/tratar/operei/descobri/com/acharam/encontraram/identificaram ... câncer/tumor
+- curar ... câncer/tumor
+- linfoma/leucemia/carcinoma/mieloma/oncologista/oncologia
+
+# No uterus or no cervix
+- =tirei/tiraram/tirou/retirei/retiraram/retirou/arranquei/arrancaram/arrancou/operei/removi/removeram/perdi ... ÚTERO/ovário
+- =tive/precisei/fiz/cirurgia/mandou/mandaram/vou ... =tirar/retirar/remover/operar ... ÚTERO/ovário
+- ÚTERO/ovário ... =tirei/tirado/retirado/removido/tiraram/tirou
+- =tirei/tiraram/tirou/arranquei/arrancaram ... tudo por/lá/aqui dentro
+- =tirei/tiraram/arranquei/arrancaram ... tudo .
+- tiraram por baixo
+- sem ÚTERO/colo
+- não ter mais? o? colo? de? ÚTERO/colo
+- =sou operada
+- histerectomia
+- retirada ... ÚTERO/ovário
+- trans/transexual/travesti
+
+# An altered result, now or before
+- =deu/deram/veio/vieram/acusou/apareceu/constou/acharam/estava/saiu ... alterado/alteração/positivo/reagente
+- resultado/exame/preventivo alterado/positivo/reagente
+- =sou/estou positivo/reagente
+- =deu/deram/veio/vieram/acusou/apareceu/constou/acharam/tenho/tive/tinha/com/peguei/tratei ... hpv/nic/lesão
+- tratamento/causa ... hpv/nic/lesão
+- nic 1/2/3/i/ii/iii
+- ascus/lsil/hsil/atipia/displasia
+- =alto/baixo grau
+- =mandaram/mandou/pediram/pediu ... repetir
+- de 6/seis em 6/seis mês
+- colposcopia/biópsia/conização
+- =caf/leep
+- cirurgia do/de cone
+- =fiz/fizeram/fazer/tiraram ... cone
+- cauterizar/cauterização
+- queimar/raspar ... ferida/colo/útero/verruga
+- ácido ... colo/útero/verruga
+- =tirou/tiraram/tirei ... pedaço ... colo/útero
+- mioma/cisto/pólipo/endometriose/adenomiose/policístico

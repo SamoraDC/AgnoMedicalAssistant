@@ -1,0 +1,50 @@
+# How to read a line is explained at the top of words.yaml.
+# These end the reminders at once, so a line only belongs here when it cannot mean anything else.
+
+- . =parar/pare/para/parem/sair/stop .
+- . quero? =sair/parar .
+- =pare/parem com isso
+- . =para com isso
+- deus =para com isso
+- parar de me? =mandar/enviar/encher/perturbar/incomodar/avisar/ligar/chamar/lembrar
+- =deixa/deixe/deixem de me? MANDA ... AVISO
+- parar com ... AVISO
+- =parem/pare a/as/essa/essas/esse/esses? AVISO
+- =chega/basta de ... AVISO
+- não me? MANDA ... mais/nada/AVISO
+- não ser para me? MANDA mais
+- não me =chama/chame/chamem mais .
+- não me =enche/encham/encha/perturbe/perturbem/perturba/incomode/incomodem/amole/amola
+- . não me =incomoda mais .
+- não =perturbe/perturbem/incomode/incomodem/amole
+- não querer mais? receber/contato/AVISO
+- não querer mais? essa/essas/esse/esses/sua/suas AVISO
+- não querer mais? saber disso/dessa/desse/dessas/desses/mais/de
+- não precisar mais me? MANDA
+- não precisar me? MANDA mais/nada/AVISO
+- não precisar me =mandar/lembrar/avisar .
+- não precisar ficar me? =mandando/enviando/lembrando/avisando/chamando/ligando
+- não precisar mais? de/dessa/desse/dessas/desses AVISO
+- não =autorizo mais? .
+- não =autorizo ... MANDA/AVISO/contato
+- não ter/estar interesse/interessado
+- sem interesse
+- não me interessar
+- TIRA ... lista/cadastro/contato/sistema/grupo/programa
+- TIRA ... meu =número/telefone/nome por? favor? .
+- TIRA ... meu =número/telefone/nome daí/daqui/disso/desse/dessa
+- TIRA me daqui/disso
+- me TIRA daqui/daí/disso/dessa por? favor? .
+- me TIRA .
+- =remove/remova/removam/exclui/exclua aí? .
+- =sair/saio/sai da/do/desse/dessa/deste/desta lista/grupo/programa/cadastro
+- cancelar ... AVISO/inscrição
+- cancelar o/meu/esse? =número/telefone/contato daqui/daí/aí? por? favor? .
+- cancelar o/meu/esse? cadastro .
+- =descadastrar/descadastra/descadastre/descadastrem/descadastro/desinscrever
+- lgpd
+- . ah? me =esquece/esqueça/esqueçam
+- . ah? vocês? me =deixa/deixe/deixem ... paz/quieta/sossegada
+- =bloquear/bloqueando/bloqueei ... número/contato/vocês
+- =vou/irei bloquear
+- =mandar/mandarem ... =denuncio/denunciar/processo/bloqueio

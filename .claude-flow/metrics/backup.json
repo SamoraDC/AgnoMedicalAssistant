@@ -1,0 +1,26 @@
+{
+  "timestamp": "2026-12-24T12:12:45.797Z",
+  "backedUp": true,
+  "backups": [
+    {
+      "backedUp": true,
+      "path": "/home/user/AgnoMedicalAssistant/.swarm/backups/memory-2026-12-24T12-12-45-788Z.db",
+      "sizeBytes": 475136,
+      "rotatedAway": [],
+      "method": "native-online-backup",
+      "dbPath": "/home/user/AgnoMedicalAssistant/.swarm/memory.db"
+    },
+    {
+      "backedUp": true,
+      "path": "/home/user/AgnoMedicalAssistant/.swarm/backups/store-agentdb-memory.db-2026-12-24T12-12-45-794Z.db",
+      "sizeBytes": 442368,
+      "rotatedAway": [],
+      "method": "native-online-backup",
+      "dbPath": "/home/user/AgnoMedicalAssistant/.swarm/agentdb-memory.db"
+    }
+  ],
+  "path": "/home/user/AgnoMedicalAssistant/.swarm/backups/memory-2026-12-24T12-12-45-788Z.db",
+  "sizeBytes": 917504,
+  "rotatedAway": 0,
+  "method": "native-online-backup"
+}

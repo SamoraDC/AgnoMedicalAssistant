@@ -22,7 +22,7 @@ printf "\033[1m$MODEL\033[0m in \033[36m$DIR\033[0m"
 # Claude-Flow integration
 FLOW_DIR="$CWD/.claude-flow"
 
-if [ -d "$FLOW_DIR" ]; then
+if [ "$CLAUDE_FLOW_HOOKS_ENABLED" = "true" ] && [ -d "$FLOW_DIR" ]; then
   printf " │"
 
   # 1. Swarm Configuration & Topology

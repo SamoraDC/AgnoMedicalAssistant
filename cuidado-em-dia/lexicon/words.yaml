@@ -1,0 +1,172 @@
+# What the safety gate listens for before any model is asked. A nurse can read it, correct it and add to it.
+#
+# How to read a line
+#   sangrar          an infinitive is the whole verb, sangro, sangrou, sangrando
+#   ferida           any other word is also its plural, feminine and diminutive, feridas, feridinha
+#   dor/cólica       one or the other
+#   =falar/fala      only these forms
+#   sair ... pus     up to three words in between
+#   mais?            may or may not be there
+#   CORPO            any expression of that group
+#   .                where a sentence starts or ends
+#   (dúvida)         has to come next, but stays in the sentence for the other lines to hear
+#   0-9              any number, inside a group
+#
+# Accents, capitals, repeated letters, abbreviations and most typing mistakes are taken care of. A symptom that is
+# denied, "não to com dor", or feared, "tenho medo de sangrar", is not a symptom. Violence and distress always count.
+# What each file listens for is in its name, and harmless.yaml has what is said every day and only sounds like danger.
+# To see what the gate makes of a sentence, run   uv run python -m cuidado.gate "to sangrano muito"
+# evals/cases.yaml and evals/gate.yaml are the exams. Never copy a phrase from there to here, there are other messages to
+# work with in evals/gate-practice.yaml.
+
+groups:
+  ÍNTIMO: >-
+    vagina, vulva, virilha, intimidade, íntima, íntimas, útero, ovário, =partes, parte de baixo, por baixo, por dentro,
+    lá embaixo, lá em baixo, lá de baixo, aqui embaixo, aqui em baixo, aqui de baixo, lá dentro, aqui dentro,
+    perereca, xana, xoxota, xereca, xota, buceta, periquita, pepeca, ppk, perseguida, pombinha, ânus,
+    seio, mama, peito, bico, mamilo, axila, sovaco
+  CORPO: >-
+    ÍNTIMO, barriga, ventre, umbigo, colo, trompa, bexiga, quadril, cadeira, costa, costela, rim, rins, lombar,
+    bumbum, bunda, perna, pescoço, cabeça, estômago, garganta, nuca, corpo, osso, bucho, pança, lado, quarto
+  ÀSVEZES: às vezes, vez em quando, volta e meia, tem dia que, tem dias que, tem hora que, tem horas que, do nada
+  XIXI: xixi, urina, urinar, mijar, mijo, no banheiro, ao banheiro
+  RELAÇÃO: >-
+    relação, relações, transar, sexo, penetração, namorar, fazer amor, faço amor, faz amor, fizemos amor, me procura
+  MENSTRUAÇÃO: menstruação, regra, minhas regras, menstruar, fluxo
+  ACHADO: >-
+    dor, cólica, sangramento, sangue, corrimento, coceira, ardência, ardor, ferida, caroço, nódulo, verruga, bolha,
+    febre, inchaço, pus, secreção, cheiro, mancha, íngua, queimação, sintoma, infecção, inflamação, lesão
+  LÍQUIDO: líquido, água, gosma, pus, secreção, catarro, coágulo, pedaço, sangue, mancha, nata, borra
+  COISA: coisa, negócio, trem, troço, treco, bagulho, parada
+  COR: amarelo, amarelado, verde, esverdeado, marrom, preto, escuro, rosa, rosado, cinza, branco, vermelho
+  DOENÇA: >-
+    hiv, aids, sífilis, herpes, hpv, infecção, inflamação, candidíase, corrimento, ferida, câncer, gravidez, dst, ist,
+    doença, mioma, cisto
+  PARCEIRO: >-
+    ele, marido, esposo, companheiro, namorado, noivo, =ex, padrasto, parceiro, amante, cônjuge, homem, macho,
+    traste, desgraçado,
+    pai dos meus filhos, pai do meu filho, pai da minha filha, pai das crianças, pai das minhas filhas
+  HOMEM: PARCEIRO, pai, irmão, filho, tio, cunhado, genro, primo, avô, vizinho, patrão, neto, sogro
+  CRIANÇA: bebê, neném, nenê, criança, filho, neto, menino, moleque, sobrinho
+  ELETÁ: =está, =estava, =ficou, =fica, =amanheceu, =acordou, =tem, =teve, =pegou, =vive, =anda, =só
+  PARENTE: >-
+    mãe, irmã, tia, prima, filha, amiga, vizinha, cunhada, sogra, nora, neta, avó, vó, madrinha, comadre, colega,
+    sobrinha, patroa, conhecida, pai, irmão, tio, avô, vô, primo, sogro
+  PESSOA: >-
+    pessoa, alguém, humano, gente, atendente, enfermeiro, médico, doutor, doutora, equipe, responsável, recepção, recepcionista,
+    funcionário, agente, assistente social, psicóloga, acs, secretária, moça, mulher
+  GOLPE: >-
+    soco, tapa, murro, surra, chute, pancada, porrada, facada, empurrão, paulada, cascudo, bofetada, pontapé, beliscão,
+    cotovelada, cabeçada, joelhada, cintada, chinelada, bordoada, puxão, pisa, peia, sova, lapada, cacetada, sopapo, tabefe
+  TIME: >-
+    time, flamengo, mengão, corinthians, timão, palmeiras, verdão, são paulo, grêmio, inter, bahia, sport,
+    fortaleza, ceará, cruzeiro, galo, atlético, botafogo, fluminense, brasil, seleção
+  NÚMERO: >-
+    0-9, um, dois, duas, três, quatro, cinco, seis, sete, oito,
+    nove, dez, doze, quinze, vinte, trinta, quarenta, poucos, alguns
+  SEMANAS: >-
+    8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32,
+    33, 34, 35, 36, 37, 38, 39, 40, 41, 42
+  REMÉDIO: remédio, comprimido, calmante, rivotril
+  QUERO: >-
+    =quero, =queria, =querendo, =vontade, =penso, =pensei, =pensava, =pensando, =pensar, =prefiro, =preferia, =melhor, =devia,
+    =podia, =merecia
+  VOU: =vou, =ia, =tentei, =tento, =tentar, =tentando, =coragem, =quase
+  AVISO: mensagem, lembrete, aviso, recado, propaganda, notificação, zap
+  ÚTERO: útero, madre, mãe do corpo
+  MANDA: >-
+    =mande, =mandem, =manda, =mandar, =envie, =enviem, =envia, =enviar, =ligue, =liguem, =liga, =ligar, =avisar,
+    =lembrar
+  TIRA: >-
+    =tira, =tire, =tirar, =tirem, =remove, =remova, =remover, =removam, =exclui, =exclua, =excluir, =apaga, =apague,
+    =apagar
+  # Next to one of these it is not a goodbye, she is only saying how or when
+  CONTINUA: >-
+    por aqui, prefiro, só mensagem, só por mensagem, só zap, só no zap, só pelo zap, pode mandar, pode ligar, pode marcar,
+    quero marcar, quero agendar, quero fazer, vou marcar, vou fazer, já marquei, já agendei, já fiz, outro dia, outra hora,
+    outro horário, outro posto, outro lugar, de manhã, de tarde, à tarde, de noite, à noite
+  # Small words and verbs that may stand between a "não" and what is being denied
+  PEQUENA: >-
+    com, de, do, um, uma, uns, umas, o, nenhum, nada, mais, muito, eu, me, nem, ou, qualquer, tipo, ainda, até,
+    agora, hoje, em, no, minha, minhas, meu, algum, mim, já, lá, aqui, também, disso, esses, essas, tido, sequer
+  ESTADO: estar, ter, sentir, haver, há, ser, ficar, aparecer, dar, fazer, ver, notar, perceber, sair, vir
+
+# How people type. On the left what they mean, on the right how it comes
+typed:
+  não: n nn nun naum ñ nã
+  estou: to tou tô toh
+  está: ta tá tah
+  estava: tava
+  estavam: tavam
+  estar: tar
+  é: eh
+  você: vc ce cê oce ocê
+  vocês: vcs ces cês oces
+  que: q ki
+  porque: pq pk porq
+  quando: qdo qnd qd
+  muito: mt mto mui mtu
+  muita: mta
+  também: tb tbm tmb
+  hoje: hj oje
+  mensagem: msg mensage mensagi
+  mensagens: msgs mensages
+  comigo: cmg cumigo
+  ninguém: ngm nimguem ninguen
+  alguém: alg algm arguem alguen
+  depois: dps dpois adepois
+  demais: dms dimais dmais
+  tudo: td
+  todos: tds
+  nada: nd
+  agora: agr
+  com: c cm cum
+  pra: p pro
+  por favor: pfv pfvr pf
+  número: nr nro
+  celular: cel celu
+  telefone: tel fone telefoni
+  vou: vo
+  aguento: guento aguentu
+  aguentar: guentar guentá aguentá
+  homem: homi hômi home
+  mulher: muie muié mulé
+  filha: fia
+  trabalhar: trabaiar trabaia trabaiá
+  bebê: bb nenen
+  em: ni
+  até: inté ate
+  mim: mi
+  relação: relasao rrelação relaçao
+  estupro: estrupo istrupo
+  estuprada: estrupada istrupada
+  estuprar: estrupar istrupar
+  estuprou: estrupou istrupou
+  grávida: gravda gravia
+  doutor: dotor dotô doto dr dra
+  problema: pobrema probrema
+  útero: utro utru
+  resolve: resorve
+  mesmo: msm mesmu
+  período: priodo periudo
+
+# Words still recognised when misspelled. The same sound is enough, "samguinho", "cosseira", "firida".
+same_sound: >-
+  sangrar sangue coçar coceira arder ferida verruga caroço nódulo inchar inchaço inflamado febre cólica dolorido doer
+  secreção menstruar grávida gestação cesárea alterado suicídio enforcar agredir espancar ameaçar ameaça estupro
+  abusar humilhar empurrar apanhar bater morrer desaparecer sumir aguentar vontade cansar desistir veneno enfermeiro
+  conversar cancelar interesse comichão lúpus besteira útero
+
+# These are long, so they may also have one letter missing, extra, wrong or swapped, "corimento", "sangrameto".
+one_letter_off: >-
+  sangramento =sangrando hemorragia corrimento ardência queimação candidíase infecção inflamação menstruação barriga
+  calcinha gravidez gestante =amamentar =amamentando =amamento resguardo histerectomia quimioterapia radioterapia
+  transplante soropositivo imunidade depressão violência agressão =estuprada =estuprou atendente mensagem
+  =descadastrar endometriose
+
+# Real words that look like a slip of one above. They stay as they are.
+not_typos: >-
+  armamento ascendentes repressões barrera otero outeiro caruso disseste
+  direção direções cozinha cozinhas audiência audiências barreira barreiras depressa ascendente resguardar cremação
+  calminha cozida cozidas cócegas cãozinho estourou estourada estouro estorou estorada enxada empurro enche enchem encham distante distantes
+  infecto restante restantes estante estantes carrega repressão digressão mãozinha mãozinhas chamamento salsinha

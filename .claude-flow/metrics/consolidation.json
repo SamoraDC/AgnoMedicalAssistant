@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-12-24T15:08:45.880Z",
+  "distillationEnabled": true,
+  "patternsConsolidated": 0,
+  "memoryCleaned": 0,
+  "duplicatesRemoved": 0,
+  "episodes": 0,
+  "episodeEmbeddings": 0,
+  "patternEmbeddings": 0,
+  "causalEdges": 0,
+  "promoted": 0,
+  "byProvenance": {},
+  "namespaces": [],
+  "dryRun": false,
+  "corrupt": false,
+  "skipped": "target table episodes missing (agentdb schema not initialised); no memory_entries",
+  "stores": [
+    {
+      "dbPath": "/home/user/AgnoMedicalAssistant/.swarm/memory.db",
+      "processed": 0,
+      "patterns": 0,
+      "skipped": "target table episodes missing (agentdb schema not initialised)"
+    },
+    {
+      "dbPath": "/home/user/AgnoMedicalAssistant/.swarm/agentdb-memory.db",
+      "processed": 0,
+      "patterns": 0,
+      "skipped": "no memory_entries"
+    }
+  ]
+}
