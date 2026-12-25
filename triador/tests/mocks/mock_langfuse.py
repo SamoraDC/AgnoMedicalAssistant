@@ -6,9 +6,8 @@ Provides in-memory tracking of traces, spans, and metrics
 
 import time
 import uuid
-from typing import Dict, List, Optional, Any
 from dataclasses import dataclass, field
-from datetime import datetime
+from typing import Any
 
 
 @dataclass
@@ -16,14 +15,14 @@ class MockSpan:
     """Mock span for tracing"""
     id: str
     trace_id: str
-    parent_id: Optional[str]
+    parent_id: str | None
     name: str
     start_time: float
-    end_time: Optional[float] = None
-    metadata: Dict[str, Any] = field(default_factory=dict)
-    input: Optional[Any] = None
-    output: Optional[Any] = None
-    error: Optional[str] = None
+    end_time: float | None = None
+    metadata: dict[str, Any] = field(default_factory=dict)
+    input: Any | None = None
+    output: Any | None = None
+    error: str | None = None
 
 
 @dataclass
@@ -31,13 +30,13 @@ class MockTrace:
     """Mock trace for workflow tracking"""
     id: str
     name: str
-    user_id: Optional[str]
-    session_id: Optional[str]
+    user_id: str | None
+    session_id: str | None
     start_time: float
-    end_time: Optional[float] = None
-    spans: List[MockSpan] = field(default_factory=list)
-    metadata: Dict[str, Any] = field(default_factory=dict)
-    token_usage: Dict[str, int] = field(default_factory=dict)
+    end_time: float | None = None
+    spans: list[MockSpan] = field(default_factory=list)
+    metadata: dict[str, Any] = field(default_factory=dict)
+    token_usage: dict[str, int] = field(default_factory=dict)
 
 
 class MockLangfuseClient:
@@ -53,17 +52,17 @@ class MockLangfuseClient:
 
     def __init__(self):
         """Initialize mock Langfuse client"""
-        self.traces: Dict[str, MockTrace] = {}
-        self.spans: Dict[str, MockSpan] = {}
-        self.current_trace: Optional[MockTrace] = None
-        self.current_span: Optional[MockSpan] = None
+        self.traces: dict[str, MockTrace] = {}
+        self.spans: dict[str, MockSpan] = {}
+        self.current_trace: MockTrace | None = None
+        self.current_span: MockSpan | None = None
 
     def trace(
         self,
         name: str,
-        user_id: Optional[str] = None,
-        session_id: Optional[str] = None,
-        metadata: Optional[Dict[str, Any]] = None
+        user_id: str | None = None,
+        session_id: str | None = None,
+        metadata: dict[str, Any] | None = None
     ) -> "TraceContext":
         """
         Start a new trace
@@ -94,9 +93,9 @@ class MockLangfuseClient:
     def span(
         self,
         name: str,
-        trace_id: Optional[str] = None,
-        parent_id: Optional[str] = None,
-        metadata: Optional[Dict[str, Any]] = None
+        trace_id: str | None = None,
+        parent_id: str | None = None,
+        metadata: dict[str, Any] | None = None
     ) -> "SpanContext":
         """
         Create a span within a trace
@@ -147,23 +146,23 @@ class MockLangfuseClient:
             trace.token_usage["completion_tokens"] = trace.token_usage.get("completion_tokens", 0) + completion_tokens
             trace.token_usage["total_tokens"] = trace.token_usage.get("total_tokens", 0) + total_tokens
 
-    def get_trace(self, trace_id: str) -> Optional[MockTrace]:
+    def get_trace(self, trace_id: str) -> MockTrace | None:
         """Get trace by ID"""
         return self.traces.get(trace_id)
 
-    def get_span(self, span_id: str) -> Optional[MockSpan]:
+    def get_span(self, span_id: str) -> MockSpan | None:
         """Get span by ID"""
         return self.spans.get(span_id)
 
-    def get_traces_by_user(self, user_id: str) -> List[MockTrace]:
+    def get_traces_by_user(self, user_id: str) -> list[MockTrace]:
         """Get all traces for a user"""
         return [t for t in self.traces.values() if t.user_id == user_id]
 
-    def get_traces_by_session(self, session_id: str) -> List[MockTrace]:
+    def get_traces_by_session(self, session_id: str) -> list[MockTrace]:
         """Get all traces for a session"""
         return [t for t in self.traces.values() if t.session_id == session_id]
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         """Get tracking statistics"""
         total_tokens = sum(
             t.token_usage.get("total_tokens", 0) for t in self.traces.values()
@@ -228,9 +227,9 @@ class SpanContext:
 
     def update(
         self,
-        input: Optional[Any] = None,
-        output: Optional[Any] = None,
-        metadata: Optional[Dict[str, Any]] = None
+        input: Any | None = None,
+        output: Any | None = None,
+        metadata: dict[str, Any] | None = None
     ):
         """Update span with data"""
         if input is not None:
