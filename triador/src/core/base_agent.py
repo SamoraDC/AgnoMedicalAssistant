@@ -12,7 +12,7 @@ from tenacity import (
 )
 
 from src.config import get_settings
-from src.core.exceptions import LLMError, AgnoMedicalError
+from src.core.exceptions import LLMError, TriadorError
 
 
 class AgentConfig(BaseModel):
@@ -167,7 +167,7 @@ class BaseAgent(ABC):
             Structured output dictionary
 
         Raises:
-            AgnoMedicalError: If processing fails
+            TriadorError: If processing fails
         """
         pass
 
