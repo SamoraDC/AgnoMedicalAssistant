@@ -1,4 +1,5 @@
 import json
+from datetime import date
 
 import pytest
 from pydantic_ai.exceptions import ModelHTTPError
@@ -6,6 +7,7 @@ from pydantic_ai.messages import ModelResponse, ToolCallPart
 from pydantic_ai.models.fallback import FallbackModel
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
+from cuidado.demo import services
 from cuidado.gate import Signal, normalize
 from cuidado.service import TEXTS, birthday, handle, is_yes
 from cuidado.session import Stage
@@ -185,6 +187,20 @@ async def test_the_model_sees_the_free_slots_and_only_those(conv, sv):
     sv.model = FunctionModel(spy)
     assert await handle(conv, "quero marcar", sv) == f"Tenho {sv.agenda.slots[2]}. Posso marcar?"
     assert f"- 2: segunda, {sv.agenda.slots[2]}" in seen[0] and str(sv.agenda.slots[1]) not in seen[0]
+
+
+@pytest.mark.parametrize(
+    "first_day,days",
+    [
+        (date(2027, 1, 18), "18/01 19/01 20/01 21/01 22/01"),
+        (date(2027, 1, 1), "04/01 05/01 06/01 07/01 08/01"),  # New Year's Day, a Friday
+        (date(2026, 12, 24), "24/12 28/12 29/12 30/12 31/12"),
+        (date(2027, 9, 4), "06/09 08/09 09/09 10/09 13/09"),  # a Saturday, and Tuesday is Independence Day
+    ],
+)
+def test_nobody_is_offered_a_weekend_or_a_holiday(first_day, days):
+    slots = services(first_day=first_day).agenda.slots.values()
+    assert list(dict.fromkeys(f"{slot.starts_at:%d/%m}" for slot in slots)) == days.split()
 
 
 async def test_she_can_still_ask_after_booking(conv, sv):
