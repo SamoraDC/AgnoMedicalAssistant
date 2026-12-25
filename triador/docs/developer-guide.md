@@ -1,6 +1,6 @@
 # Developer Guide
 
-Complete guide for extending and customizing the Agno Medical Assistant system.
+Complete guide for extending and customizing the Triador system.
 
 ## Table of Contents
 
@@ -22,8 +22,8 @@ Complete guide for extending and customizing the Agno Medical Assistant system.
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # Clone repository
-git clone https://github.com/yourusername/AgnoMedicalAssistant.git
-cd AgnoMedicalAssistant
+git clone https://github.com/SamoraDC/CuidadoEmDia.git
+cd CuidadoEmDia/triador
 
 # Create virtual environment
 uv venv --python 3.13
@@ -110,7 +110,7 @@ repos:
 ## Project Structure
 
 ```
-AgnoMedicalAssistant/
+triador/
 ├── src/
 │   ├── agents/
 │   │   ├── __init__.py
