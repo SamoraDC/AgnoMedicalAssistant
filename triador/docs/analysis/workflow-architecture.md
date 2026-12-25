@@ -1,4 +1,4 @@
-# AgnoMedicalAssistant - Workflow Architecture Analysis
+# Triador - Workflow Architecture Analysis
 
 **Analysis Date**: 2025-11-11
 **Analyst**: Hive Mind Analyst Agent
@@ -8,7 +8,7 @@
 
 ## Executive Summary
 
-AgnoMedicalAssistant is a sophisticated multi-agent medical analysis system leveraging the Agno framework for orchestrating specialized AI agents. The system employs a Mixture-of-Experts (MoE) pattern with hierarchical agent collaboration, achieving low-latency clinical decision support through Groq's LPU infrastructure while maintaining HIPAA/LGPD compliance.
+Triador is a sophisticated multi-agent medical analysis system leveraging the Agno framework for orchestrating specialized AI agents. The system employs a Mixture-of-Experts (MoE) pattern with hierarchical agent collaboration, achieving low-latency clinical decision support through Groq's LPU infrastructure while maintaining HIPAA/LGPD compliance.
 
 **Key Architectural Patterns**:
 - Hierarchical multi-agent coordination (Triador → Specialists → Validator → Communicador)
@@ -1179,7 +1179,7 @@ class CardiologyAgent:
 
 ## 7. Conclusion
 
-AgnoMedicalAssistant represents a sophisticated implementation of multi-agent AI for clinical decision support. The architecture successfully balances:
+Triador represents a sophisticated implementation of multi-agent AI for clinical decision support. The architecture successfully balances:
 
 - **Performance**: 4.5-second end-to-end analysis via Groq LPUs
 - **Accuracy**: Structured ACP debates enable collaborative reasoning
