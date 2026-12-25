@@ -1,4 +1,4 @@
-# Agno Medical Assistant
+# Triador
 
 AI-powered medical assistant system with triage, RAG (Retrieval-Augmented Generation), and OCR capabilities.
 
@@ -44,8 +44,8 @@ examples/            # Example usage scripts
 
 1. **Clone the repository**:
 ```bash
-git clone <repository-url>
-cd AgnoMedicalAssistant
+git clone https://github.com/SamoraDC/CuidadoEmDia.git
+cd CuidadoEmDia/triador
 ```
 
 2. **Install UV** (if not already installed):
