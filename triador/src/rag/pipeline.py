@@ -37,7 +37,7 @@ class RAGPipeline:
             List of text chunks
         """
         chunk_size = self.settings.chunk_size
-        overlap = self.settings.chunk_overlap
+        overlap = min(self.settings.chunk_overlap, chunk_size // 2)
 
         # Simple chunking by character count
         chunks = []
@@ -53,11 +53,14 @@ class RAGPipeline:
                 last_newline = chunk.rfind('\n')
                 break_point = max(last_period, last_newline)
 
-                if break_point > 0:
+                # A break inside the overlap would send the next chunk back to where this one began
+                if break_point >= overlap:
                     chunk = chunk[:break_point + 1]
                     end = start + len(chunk)
 
             chunks.append(chunk.strip())
+            if end >= len(text):
+                break
             start = end - overlap
 
         return [c for c in chunks if c]  # Remove empty chunks
@@ -92,7 +95,7 @@ class RAGPipeline:
             chunk_metadatas = []
             chunk_ids = []
 
-            for i, chunk in enumerate(chunks):
+            for i in range(len(chunks)):
                 chunk_metadata = metadata.copy() if metadata else {}
                 chunk_metadata.update({
                     "chunk_index": i,
@@ -123,7 +126,7 @@ class RAGPipeline:
             raise RAGError(
                 "Failed to ingest document",
                 details={"error": str(e), "doc_id": doc_id}
-            )
+            ) from e
 
     def query(
         self,
@@ -170,9 +173,9 @@ class RAGPipeline:
             raise RAGError(
                 "Failed to query RAG system",
                 details={"error": str(e), "query": query}
-            )
+            ) from e
 
-    def generate_with_context(
+    async def generate_with_context(
         self,
         query: str,
         llm_caller: Any,
@@ -182,7 +185,7 @@ class RAGPipeline:
 
         Args:
             query: User query
-            llm_caller: Function to call LLM with signature (prompt: str) -> str
+            llm_caller: Async function to call LLM with signature (prompt: str) -> str
             k: Number of context documents to retrieve
 
         Returns:
@@ -227,7 +230,7 @@ Provide a clear, accurate answer based on the provided context. If the context d
             raise RAGError(
                 "Failed to generate response with context",
                 details={"error": str(e), "query": query}
-            )
+            ) from e
 
     def close(self) -> None:
         """Close RAG pipeline and cleanup resources."""
