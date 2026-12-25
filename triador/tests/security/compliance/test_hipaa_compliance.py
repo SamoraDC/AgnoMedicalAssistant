@@ -10,7 +10,13 @@ Tests:
 """
 
 import pytest
-from datetime import datetime, timedelta
+
+# This is a list of what is still to be checked: the project has no login, audit trail or
+# encryption yet. With only a "pass" inside, these tests counted as approved. Skipped, every
+# run says that nothing was checked.
+pytestmark = pytest.mark.skip(
+    reason="not written yet: there is no login, audit trail or encryption to check"
+)
 
 
 @pytest.mark.security
