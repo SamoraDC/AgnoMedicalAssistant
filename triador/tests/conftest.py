@@ -9,16 +9,16 @@ This module provides:
 - Async test support
 """
 
-import os
-import sys
-import pytest
 import asyncio
-from typing import Generator, AsyncGenerator
-from pathlib import Path
+import os
+import re
+import zlib
 
-# Add src to path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
+import numpy as np
+import pytest
+from loguru import logger
 
+from src.config import get_settings
 
 # ==================== Pytest Configuration ====================
 
@@ -27,6 +27,7 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "unit: Unit tests (fast, isolated)")
     config.addinivalue_line("markers", "integration: Integration tests (require external services)")
     config.addinivalue_line("markers", "security: Security and compliance tests")
+    config.addinivalue_line("markers", "hipaa: Requirements of the American health privacy law")
     config.addinivalue_line("markers", "performance: Performance and load tests")
     config.addinivalue_line("markers", "e2e: End-to-end workflow tests")
     config.addinivalue_line("markers", "slow: Slow-running tests (>1 second)")
@@ -41,6 +42,43 @@ def event_loop():
     loop = asyncio.get_event_loop_policy().new_event_loop()
     yield loop
     loop.close()
+
+
+# ==================== Isolation ====================
+
+@pytest.fixture(autouse=True)
+def own_folder(tmp_path, monkeypatch):
+    """Run every test in a folder of its own, away from a real .env, the logs and the database."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+    logger.remove()
+
+
+@pytest.fixture
+def word_counter(monkeypatch):
+    """Stand in for the embedding model: texts that share words end up close to each other."""
+
+    class WordCounter:
+        size = 64
+
+        def __init__(self, name):
+            self.name = name
+
+        def get_sentence_embedding_dimension(self):
+            return self.size
+
+        def encode(self, texts, show_progress_bar=False):
+            vectors = np.zeros((len(texts), self.size), dtype="float32")
+            for row, text in enumerate(texts):
+                for word in re.findall(r"\w+", text.lower()):
+                    vectors[row, zlib.crc32(word.encode()) % self.size] += 1
+            return vectors
+
+    monkeypatch.setattr("src.rag.vectorstore.SentenceTransformer", WordCounter)
+    return WordCounter
 
 
 # ==================== Test Environment ====================
@@ -232,19 +270,20 @@ def multi_specialty_case_data():
 @pytest.fixture
 def sample_medical_document(tmp_path):
     """Create sample medical document PDF"""
-    from reportlab.lib.pagesizes import letter
-    from reportlab.pdfgen import canvas
+    import fitz
 
     pdf_path = tmp_path / "lab_report.pdf"
-
-    c = canvas.Canvas(str(pdf_path), pagesize=letter)
-    c.drawString(100, 750, "Laboratory Test Results")
-    c.drawString(100, 730, "Patient ID: TEST_PATIENT_001")
-    c.drawString(100, 710, "Date: 2024-01-15")
-    c.drawString(100, 680, "Troponin I: 0.5 ng/mL (High)")
-    c.drawString(100, 660, "BNP: 450 pg/mL (High)")
-    c.drawString(100, 640, "Total Cholesterol: 220 mg/dL")
-    c.save()
+    lines = [
+        "Laboratory Test Results",
+        "Patient ID: TEST_PATIENT_001",
+        "Date: 2024-01-15",
+        "Troponin I: 0.5 ng/mL (High)",
+        "BNP: 450 pg/mL (High)",
+        "Total Cholesterol: 220 mg/dL",
+    ]
+    with fitz.open() as document:
+        document.new_page().insert_text((100, 100), lines)
+        document.save(pdf_path)
 
     return str(pdf_path)
 
